@@ -1768,7 +1768,7 @@ RED_DEF void redcom_array_reserve_function(RedcomArray *array, size_t element_si
     }
     new_array = realloc(header->first, header->reserved * element_size);
     if (new_array) header->first = new_array;
-    redcom_assert_from(header->first != (void *) 0, file, line, "Array reserve allocation failed.");
+    redcom_assert_from(header->first != nullptr, file, line, "Array reserve allocation failed.");
     redcom_assert_from(errno != ENOMEM, file, line, "Array reserve allocation failed.");
   }
 }
@@ -1780,7 +1780,7 @@ RED_DEF void redcom_array_reserve_exact_function(RedcomArray *array, size_t elem
   header->reserved = new_reserve;
   new_array = realloc(header->first, header->reserved * element_size);
   if (new_array) header->first = new_array;
-  redcom_assert_from(header->first != (void *) 0, file, line, "Array reserve (exact) allocation failed.");
+  redcom_assert_from(header->first != nullptr, file, line, "Array reserve (exact) allocation failed.");
 }
 
 RED_DEF void redcom_array_insert_function(RedcomArray *array, size_t element_size, const RedcomElement *new_element, const char *file, int line) {
@@ -1905,7 +1905,7 @@ RED_DEF void redcom_array_string_display_function(const RedcomArray *array, size
   const char *element;
   for (i = 0; i < redcom_array_get_count(array); i++) {
     element = redcom_array_get_element_at_index_function(array, element_size, i);
-    if (element == (void *) 0) continue;
+    if (element == nullptr) continue;
     printf("%s ", element);
   }
   putchar('\n');
@@ -1933,10 +1933,8 @@ RED_DEF boolean redcom_command_run_function(RedcomCommandGeneric *command, size_
   RedcomArrayViewHeader *header;
   boolean success;
   header = command;
- /* TODO: CHECK THIS ACTUALLY WORKS */
-  /* redcom_assert_from(command != (void *) 0, file, line, "Cannot run null pointer command."); */
-  redcom_assert_from(header->first != (void *) 0, file, line, "Cannot run an empty command.");
-  redcom_array_insert_function(command, element_size, (void *) 0, file, line);
+  redcom_assert_from(header->first != nullptr, file, line, "Cannot run an empty command.");
+  redcom_array_insert_function(command, element_size, nullptr, file, line);
   success = redcom_command_run_call_command_function(command, element_size, display, file, line);
   header->count = 0;
   return success;
@@ -2019,7 +2017,7 @@ RED_DEF boolean redcom_array_iterator_prev_function(RedcomArray *array, size_t e
 }
 
 RED_DEF RedcomElement *redcom_array_iterator_peek_index_no_check_function(const RedcomArray *array, size_t element_size, size_t index) {
-  if (index >= redcom_array_get_count(array)) return (void *) 0;
+  if (index >= redcom_array_get_count(array)) return nullptr;
   return redcom_array_get_element_at_index_function(array, element_size, index);
 }
 
@@ -2037,7 +2035,7 @@ RED_DEF RedcomElement *redcom_array_iterator_peek_prev_no_check_function(const R
 
 RED_DEF boolean redcom_array_iterator_peek_index_function(const RedcomArray *array, size_t element_size, size_t index, RedcomElement *result) {
   *(void **) result = redcom_array_iterator_peek_index_no_check_function(array, element_size, index);
-  return *(void **) result != (void *) 0;
+  return *(void **) result != nullptr;
 }
 
 RED_DEF boolean redcom_array_iterator_peek_next_function(const RedcomArray *array, size_t element_size, RedcomElement *iterator, RedcomElement *result) {
@@ -2117,7 +2115,7 @@ RED_DEF boolean redcom_array_read_from_file_function(RedcomArray *array, size_t 
   RedcomFileSize file_size;
   header = array;
   input_file = fopen(path, "rb");
-  if (input_file == (void *) 0) {
+  if (input_file == nullptr) {
     fprintf(stderr, "%s:%d: error: Could not open file `%s`.\n", file, line, path);
     return false;
   }
@@ -2155,12 +2153,12 @@ RED_DEF boolean redcom_array_write_to_file_function(const RedcomArray *array, si
   FILE *output_file;
   header = array;
   output_file = fopen(path, "wb");
-  if (output_file == (void *) 0) {
+  if (output_file == nullptr) {
     fprintf(stderr, "%s:%d: error: Could not open file `%s`.\n", file, line, path);
     return false;
   }
 
-  if (header->count == 0 || header->first == (void *) 0) {
+  if (header->count == 0 || header->first == nullptr) {
     fprintf(stderr, "%s:%d: error: Invalid buffer.\n", file, line);
     fclose(output_file);
     return false;
@@ -2200,7 +2198,7 @@ RED_DEF void redcom_array_insert_number_function(RedcomArray *array, size_t elem
   const char *end;
   count = NUMBER_BUFFER_LENGTH;
 
-  buffer = (void *) 0;
+  buffer = nullptr;
 
   if (element_size == 1) {
     do {
@@ -2214,7 +2212,7 @@ RED_DEF void redcom_array_insert_number_function(RedcomArray *array, size_t elem
   }
 
   buffer = malloc(NUMBER_BUFFER_LENGTH * element_size);
-  redcom_assert_from(buffer != (void *) 0, file, line, "Failed to allocate buffer for the number.");
+  redcom_assert_from(buffer != nullptr, file, line, "Failed to allocate buffer for the number.");
   current = buffer;
   current += NUMBER_BUFFER_LENGTH * element_size;
   end = current;
@@ -2344,7 +2342,7 @@ RED_DEF void redcom_array_replace_memory_sized_with_memory_sized_function(Redcom
   redcom_assert_from(header->count >= buffer.count + find_length, file, line, "Unreachable.");
   header->count -= (buffer.count + find_length);
   redcom_array_insert_memory_sized_function(array, element_size, replace, replace_length, file, line);
-  redcom_unreachable_condition_from(buffer.first == (void *) 0, file, line);
+  redcom_unreachable_condition_from(buffer.first == nullptr, file, line);
   redcom_array_insert_memory_sized_function(array, element_size, buffer.first, buffer.count, file, line);
 
   free(buffer.first);
@@ -2437,7 +2435,7 @@ RED_DEF RedcomFlag *redcom_flag_alloc_function(const char *name_short, const cha
   header.type = flag_type;
   header.default_value = default_value;
   result = malloc(sizeof *result);
-  redcom_assert_from(result != (void *) 0, file, line, "Flag allocation failed.");
+  redcom_assert_from(result != nullptr, file, line, "Flag allocation failed.");
   *result = header;
   return result;
 }
@@ -2828,7 +2826,7 @@ RED_DEF void redcom_cstring_copy_sized(char *destination, const char *source, si
 RED_DEF void redcom_cstring_move_sized(char *destination, const char *source, size_t size) {
   char *copy;
   copy = malloc(size);
-  redcom_assert(copy != (void *) 0, "Copy allocation failed.");
+  redcom_assert(copy != nullptr, "Copy allocation failed.");
   redcom_cstring_copy_sized(copy, source, size);
   redcom_cstring_copy_sized(destination, copy, size);
   free(copy);
@@ -3025,7 +3023,7 @@ RED_DEF void redcom_memory_copy_sized(void *destination, const void *source, siz
 RED_DEF void redcom_memory_move_sized(void *destination, const void *source, size_t size) {
   void *copy;
   copy = malloc(size);
-  redcom_assert(copy != (void *) 0, "Copy allocation failed.");
+  redcom_assert(copy != nullptr, "Copy allocation failed.");
   redcom_memory_copy_sized(copy, source, size);
   redcom_memory_copy_sized(destination, copy, size);
   free(copy);
