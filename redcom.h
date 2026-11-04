@@ -448,12 +448,6 @@ RED_DEF void redcom_array_init_from_memory_unsized_function(RedcomArray *array, 
   redcom_array_init_from_memory_unsized_function((array), (pointer_to_first), sizeof *(array)->first);
 
 /*
-  Frees `array` and the array it points to (`first`). Shouldn't be
-  used with array views.
-*/
-RED_DEF void redcom_array_free(RedcomArray *array);
-
-/*
   Makes sure `array` has AT LEAST `new_reserve` for its `reserved`, to
   ensure space isn't lacking for an allocation. Also useful for
   ensuring pointers don't get invalidated.
@@ -492,7 +486,7 @@ RED_DEF void redcom_array_insert_function(RedcomArray *array, size_t element_siz
     redcom_array_reserve((array), (array)->count + 1);  \
     (array)->first[(array)->count++] = (new_element);   \
   } while (0)
-  
+
 /*
   Inserts `new_elements` (should be `new_elements_count` long, that is `new_elements_count` * `element_size` bytes long) into `array`.
 
@@ -1747,14 +1741,6 @@ RED_DEF void redcom_array_init_from_memory_unsized_function(RedcomArray *array, 
   redcom_array_init_from_memory_sized_function(array, first, REDCOM_CSTRING_LENGTH(first) / element_size);
 }
 
-RED_DEF void redcom_array_free(RedcomArray *array) {
-  RedcomArrayViewHeader *header;
-  if (array == (void *) 0) return;
-  header = array;
-  if (header->first) free(header->first);
-  free(header);
-}
-
 RED_DEF void redcom_array_reserve_function(RedcomArray *array, size_t element_size, size_t new_reserve, const char *file, int line) {
   RedcomArrayDynamicHeader *header;
   RedcomElement *new_array;
@@ -2692,7 +2678,6 @@ RED_DEF void redcom_arena_free_function(RedcomArenaGeneric *arena, size_t elemen
     region = redcom_array_get_element_at_index_function(arena, element_size, i);
     if (region->first) free(region->first);
   }
-  redcom_array_free(arena);
 }
 
 /*
