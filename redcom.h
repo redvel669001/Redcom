@@ -38,6 +38,10 @@
 #define RED_DEF
 #endif /* RED_DEF */
 
+#ifndef RED_VAR
+#define RED_VAR
+#endif /* RED_VAR */
+
 #ifndef REDCOM_ARRAY_DEFAULT_RESERVE
 #define REDCOM_ARRAY_DEFAULT_RESERVE 64
 #endif /* REDCOM_ARRAY_DEFAULT_RESERVE */
@@ -1399,6 +1403,29 @@ RED_DEF void redcom_arena_free_function(RedcomArenaGeneric *arena, size_t elemen
 
 /*
   ############################################################
+  ################## TEMPORARY BUFFER AREA ###################
+  ############################################################
+*/
+
+#ifndef REDCOM_TEMPORARY_BUFFER_SIZE
+#define REDCOM_TEMPORARY_BUFFER_SIZE 1024*16
+#endif /* REDCOM_TEMPORARY_BUFFER_SIZE */
+
+RED_VAR char redcom_temporary_buffer[REDCOM_TEMPORARY_BUFFER_SIZE];
+RED_VAR size_t redcom_temporary_buffer_cursor;
+
+/*
+  ############################################################
+  ############### TEMPORARY BUFFER OPREATIONS ################
+  ############################################################
+*/
+
+RED_DEF const char *redcom_temporary_format(const char *format, ...) REDCOM_FORMAT(1, 2) REDCOM_RETURNS_NONNULL;
+RED_DEF size_t redcom_temporary_buffer_cursor_get(void) REDCOM_PURE;
+RED_DEF void redcom_temporary_buffer_cursor_set(size_t cursor);
+
+/*
+  ############################################################
   ############### STANDARD LIBRARY REPLACEMENT ###############
   ############################################################
 */
@@ -2688,6 +2715,38 @@ RED_DEF void redcom_arena_free_function(RedcomArenaGeneric *arena, size_t elemen
     region = redcom_array_get_element_at_index_function(arena, element_size, i);
     if (region->first) free(region->first);
   }
+}
+
+/*
+  ############################################################
+  ############### TEMPORARY BUFFER OPREATIONS ################
+  ############################################################
+*/
+
+RED_DEF const char *redcom_temporary_format(const char *format, ...) {
+  va_list args;
+  char *result;
+  size_t length;
+
+  va_start(args, format);
+  result = redcom_temporary_buffer + redcom_temporary_buffer_cursor;
+  length = (size_t) redcom_cstring_sized_print_format_va_list(result, REDCOM_TEMPORARY_BUFFER_SIZE - redcom_temporary_buffer_cursor, format, args);
+  redcom_assert(redcom_temporary_buffer_cursor + length < REDCOM_TEMPORARY_BUFFER_SIZE, "Temporary buffer overflow.");
+  redcom_temporary_buffer_cursor += length;
+
+  /* result = redcom_temporary_format_va_list(format, args); */
+  va_end(args);
+  return result;
+}
+
+typedef redcom_array_view_iterator_make(const char, RedcomLexer);
+
+RED_DEF size_t redcom_temporary_buffer_cursor_get(void) {
+  return redcom_temporary_buffer_cursor;
+}
+
+RED_DEF void redcom_temporary_buffer_cursor_set(size_t cursor) {
+  redcom_temporary_buffer_cursor = cursor;
 }
 
 /*
