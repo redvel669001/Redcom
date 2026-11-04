@@ -1542,6 +1542,16 @@ RED_DEF void redcom_todo_function(const char *file, int line, const char *messag
 RED_DEF void redcom_todo_format_function(const char *file, int line, const char *message, ...) REDCOM_NORETURN REDCOM_NONNULL_TWO(1, 3) REDCOM_FORMAT(3, 4);
 
 /*
+  TODO: documentation
+*/
+RED_DEF int redcom_cstring_sized_print_format(char *cstring, size_t length, const char *format, ...) REDCOM_NONNULL_ONE(3) REDCOM_FORMAT(3, 4);
+
+/*
+  TODO: documentation
+*/
+RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t length, const char *format, va_list format_arguments) REDCOM_NONNULL_ONE(3) REDCOM_FORMAT(3, 0);
+
+/*
   Copies `size` of `source` to `destination`.
 */
 RED_DEF void redcom_cstring_copy_sized(char *destination, const char *source, size_t size) REDCOM_NONNULL_TWO(1, 2);
@@ -2759,6 +2769,289 @@ RED_DEF void redcom_todo_format_function(const char *file, int line, const char 
   redcom_assert_format_va_list_function(false, file, line, message, args);
   va_end(args);
   REDCOM_BUILTIN_UNREACHABLE();
+}
+
+RED_DEF int redcom_cstring_sized_print_format(char *cstring, size_t length, const char *format, ...) {
+  va_list args;
+  int result;
+  va_start(args, format);
+  result = redcom_cstring_sized_print_format_va_list(cstring, length, format, args);
+  va_end(args);
+  return result;
+}
+
+RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t length, const char *format, va_list format_arguments) {
+#define NUMBER_BUFFER_SIZE 20
+  RedcomLexer lexer;
+  size_t result;
+  const char *end, *current, *cstring_arg;
+  size_t current_length, cstring_length, pad_length;
+  u64 number_arg;
+  i64 signed_number_arg;
+
+  size_t number_buffer_cursor, number_buffer_length;
+  static char number_buffer[NUMBER_BUFFER_SIZE];
+  char digit;
+
+  boolean current_is_number, current_is_cstring, current_is_pad_left, current_is_pad_right;
+
+  redcom_string_init_from_memory_unsized(&lexer, format);
+
+  if (!redcom_array_iterator_first(&lexer)) redcom_unreachable();
+
+  end = cstring + length;
+  result = 0;
+
+  current = lexer.iterator;
+  current_length = 0;
+
+  do {
+    switch (*lexer.iterator) {
+    case '%':
+      redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle singular \'%\' sign.");
+      current_is_number = false;
+      current_is_cstring = false;
+      current_is_pad_left = false;
+      current_is_pad_right = false;
+      if (cstring) {
+        redcom_assert(cstring + current_length < end, "Invalid memory access.");
+        REDCOM_MEMORY_COPY(cstring, current, current_length);
+      }
+      cstring += current_length;
+      result += current_length;
+      switch (*lexer.iterator) {
+      case '%':
+        /* %% -> % literal */
+        if (cstring) {
+          redcom_assert(cstring < end, "Invalid memory access.");
+          *cstring = '%';
+        }
+        cstring++;
+        result++;
+        break;
+
+        /* handle numbers */
+      case 'd':
+        /* %d -> signed int */
+        signed_number_arg = (i64) va_arg(format_arguments, int);
+        if (signed_number_arg < 0) {
+          if (cstring) {
+            redcom_assert(cstring < end, "Invalid memory access.");
+            *cstring = '-';
+          }
+          cstring++;
+          result++;
+          signed_number_arg *= -1;
+        }
+        number_arg = (u64) signed_number_arg;
+        current_is_number = true;
+        break;
+      case 'u':
+        /* %u -> unsigned int */
+        number_arg = (u64) va_arg(format_arguments, unsigned int);
+        current_is_number = true;
+        break;
+      case 'l':
+        redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%l\' format.");
+        switch (*lexer.iterator) {
+        case 'd':
+          /* %ld -> signed long int */
+          signed_number_arg = va_arg(format_arguments, i64);
+          if (signed_number_arg < 0) {
+            if (cstring) {
+              redcom_assert(cstring < end, "Invalid memory access.");
+              *cstring = '-';
+            }
+            cstring++;
+            result++;
+            signed_number_arg *= -1;
+          }
+          number_arg = (u64) signed_number_arg;
+          current_is_number = true;
+          break;
+        case 'u':
+          /* %lu -> unsigned long int */
+          number_arg = va_arg(format_arguments, u64);
+          current_is_number = true;
+          break;
+        default:
+          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%l%c` isn't supported as of now.\n", *lexer.iterator);
+          break;
+        }
+        break;
+      case 'z':
+        redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%z\' format.");
+        switch (*lexer.iterator) {
+        case 'u':
+          /* %zu -> size_t */
+          number_arg = (u64) va_arg(format_arguments, size_t);
+          current_is_number = true;
+          break;
+        default:
+          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%z%c` isn't supported as of now.\n", *lexer.iterator);
+          break;
+        }
+        break;
+
+        /* handle characters */
+      case 'c':
+        /* %c -> character */
+        digit = (char) va_arg(format_arguments, int);
+        if (cstring) {
+          redcom_assert(cstring < end, "Invalid memory access.");
+          *cstring = digit;
+        }
+        cstring++;
+        result++;
+        break;
+
+        /* handle cstrings */
+      case 's':
+        /* %s -> unsized cstring */
+        cstring_arg = va_arg(format_arguments, const char *);
+        cstring_length = REDCOM_CSTRING_LENGTH(cstring_arg);
+        current_is_cstring = true;
+        break;
+      case '.':
+        redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%.\' format.");
+        switch (*lexer.iterator) {
+        case '*':
+          redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%.*\' format.");
+          switch (*lexer.iterator) {
+          case 's':
+            /* %.*s -> sized cstring */
+            /*
+              Slight bug thing maybe: glibc seems to handle weird
+              subtle bugs by correcting your incorrect input, but I'm
+              not gonna bother trying to do that.
+            */
+            cstring_length = (size_t) va_arg(format_arguments, int);
+            cstring_arg = va_arg(format_arguments, const char *);
+            current_is_cstring = true;
+            break;
+          default:
+            redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%.*%c` isn't supported as of now.\n", *lexer.iterator);
+            break;
+          }
+          break;
+        default:
+          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%.%c` isn't supported as of now.\n", *lexer.iterator);
+          break;
+        }
+        break;
+
+      case '*':
+        redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%*\' format.");
+        switch (*lexer.iterator) {
+        case '.':
+          redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%*\' format.");
+          switch (*lexer.iterator) {
+          case 's':
+            /* %*.s -> padding */
+            /*
+              for some reason, glibc seems to treat this as just
+              padding, completely disregarding the following string
+              argument, so I'm not gonna bother do anything different
+            */
+            cstring_length = (size_t) va_arg(format_arguments, int);
+            cstring_arg = va_arg(format_arguments, const char *);
+            if (cstring) {
+              redcom_assert(cstring + cstring_length < end, "Invalid memory access.");
+              memset(cstring, ' ', cstring_length);
+            }
+            cstring += cstring_length;
+            result += cstring_length;
+            break;
+          default:
+            redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%*.%c` isn't supported as of now.\n", *lexer.iterator);
+            break;
+          }
+          break;
+        case 's':
+          /* %*s -> left-padded unsized cstring */
+          signed_number_arg = (i64) va_arg(format_arguments, int);
+          cstring_arg = va_arg(format_arguments, const char *);
+          cstring_length = REDCOM_CSTRING_LENGTH(cstring_arg);
+          if (signed_number_arg < 0) {
+            signed_number_arg *= -1;
+            current_is_pad_right = true;
+          } else current_is_pad_left = true;
+          pad_length = (size_t) signed_number_arg;
+          if (pad_length < cstring_length) pad_length = 0;
+          else pad_length -= cstring_length;
+          current_is_cstring = true;
+          break;
+        default:
+          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%*%c` isn't supported as of now.\n", *lexer.iterator);
+          break;
+        }
+        break;
+
+      default:
+        redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%%c` isn't supported as of now.\n", *lexer.iterator);
+        break;
+      }
+
+      if (current_is_number) {
+        number_buffer_cursor = NUMBER_BUFFER_LENGTH;
+        do {
+          redcom_assert(number_buffer_cursor > 0, "Invalid memory access.");
+          digit = (char) (number_arg % 10 + '0');
+          number_buffer[--number_buffer_cursor] = digit;
+          number_arg /= 10;
+        } while (number_arg);
+        number_buffer_length = NUMBER_BUFFER_SIZE - number_buffer_cursor;
+        if (cstring) {
+          redcom_assert(cstring + number_buffer_length < end, "Invalid memory access.");
+          REDCOM_MEMORY_COPY(cstring, number_buffer + number_buffer_cursor, number_buffer_length);
+        }
+        cstring += number_buffer_length;
+        result += number_buffer_length;
+      } else if (current_is_cstring) {
+        if (current_is_pad_left) {
+          if (cstring) {
+            redcom_assert(cstring + pad_length < end, "Invalid memory access.");
+            memset(cstring, ' ', pad_length);
+          }
+          cstring += pad_length;
+          result += pad_length;
+        }
+        if (cstring) {
+          redcom_assert(cstring + cstring_length < end, "Invalid memory access.");
+          REDCOM_MEMORY_COPY(cstring, cstring_arg, cstring_length);
+        }
+        cstring += cstring_length;
+        result += cstring_length;
+        if (current_is_pad_right) {
+          if (cstring) {
+            redcom_assert(cstring + pad_length < end, "Invalid memory access.");
+            memset(cstring, ' ', pad_length);
+          }
+          cstring += pad_length;
+          result += pad_length;
+        }
+      }
+
+      /*
+        Point one ahead of iterator cause it is currently pointing at
+        the last character of the format specifier.
+      */
+      current = lexer.iterator + 1;
+      current_length = 0;
+      break;
+    default:
+      current_length++;
+      break;
+    }
+  } while (redcom_array_iterator_next(&lexer));
+
+  if (cstring) {
+    redcom_assert(cstring + current_length < end, "Invalid memory access.");
+    REDCOM_MEMORY_COPY(cstring, current, current_length);
+    result += current_length;
+  }
+
+  return (int) result;
 }
 
 RED_DEF void redcom_cstring_copy_sized(char *destination, const char *source, size_t size) {
