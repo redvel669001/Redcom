@@ -2709,6 +2709,7 @@ RED_DEF void redcom_assert_function(boolean condition, const char *file, int lin
 
 RED_DEF void redcom_assert_format_function(boolean condition, const char *file, int line, const char *message, ...) {
   va_list args;
+  va_start(args, message);
   redcom_assert_format_va_list_function(condition, file, line, message, args);
   va_end(args);
 }
