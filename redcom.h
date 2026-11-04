@@ -23,6 +23,14 @@
 #include <time.h>
 #include <unistd.h>
 
+#if defined __STDC_VERSION__
+#if __STDC_VERSION__ < 202311
+#define nullptr (void *) 0
+#endif /* __STDC_VERSION__ == 202311 */
+#else
+#define nullptr (void *) 0
+#endif /* __STDC_VERSION__ */
+
 /*
   #macro RED_DEF: "A prefix for all functions in redcom. If undefined, it is defined to be nothing so it doesn't cause compilation error when undefined."
 */
