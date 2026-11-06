@@ -2908,8 +2908,8 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
       if (cstring) {
         redcom_assert(cstring + current_length < end, "Invalid memory access.");
         REDCOM_MEMORY_COPY(cstring, current, current_length);
+        cstring += current_length;
       }
-      cstring += current_length;
       result += current_length;
       switch (*lexer.iterator) {
       case '%':
@@ -2917,8 +2917,8 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
         if (cstring) {
           redcom_assert(cstring < end, "Invalid memory access.");
           *cstring = '%';
+          cstring++;
         }
-        cstring++;
         result++;
         break;
 
@@ -2930,8 +2930,8 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
           if (cstring) {
             redcom_assert(cstring < end, "Invalid memory access.");
             *cstring = '-';
+            cstring++;
           }
-          cstring++;
           result++;
           signed_number_arg *= -1;
         }
@@ -2953,8 +2953,8 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
             if (cstring) {
               redcom_assert(cstring < end, "Invalid memory access.");
               *cstring = '-';
+              cstring++;
             }
-            cstring++;
             result++;
             signed_number_arg *= -1;
           }
@@ -2992,8 +2992,8 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
         if (cstring) {
           redcom_assert(cstring < end, "Invalid memory access.");
           *cstring = digit;
+          cstring++;
         }
-        cstring++;
         result++;
         break;
 
@@ -3050,8 +3050,8 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
             if (cstring) {
               redcom_assert(cstring + cstring_length < end, "Invalid memory access.");
               memset(cstring, ' ', cstring_length);
+              cstring += cstring_length;
             }
-            cstring += cstring_length;
             result += cstring_length;
             break;
           default:
@@ -3096,30 +3096,30 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
         if (cstring) {
           redcom_assert(cstring + number_buffer_length < end, "Invalid memory access.");
           REDCOM_MEMORY_COPY(cstring, number_buffer + number_buffer_cursor, number_buffer_length);
+          cstring += number_buffer_length;
         }
-        cstring += number_buffer_length;
         result += number_buffer_length;
       } else if (current_is_cstring) {
         if (current_is_pad_left) {
           if (cstring) {
             redcom_assert(cstring + pad_length < end, "Invalid memory access.");
             memset(cstring, ' ', pad_length);
+            cstring += pad_length;
           }
-          cstring += pad_length;
           result += pad_length;
         }
         if (cstring) {
           redcom_assert(cstring + cstring_length < end, "Invalid memory access.");
           REDCOM_MEMORY_COPY(cstring, cstring_arg, cstring_length);
+          cstring += cstring_length;
         }
-        cstring += cstring_length;
         result += cstring_length;
         if (current_is_pad_right) {
           if (cstring) {
             redcom_assert(cstring + pad_length < end, "Invalid memory access.");
             memset(cstring, ' ', pad_length);
+            cstring += pad_length;
           }
-          cstring += pad_length;
           result += pad_length;
         }
       }
