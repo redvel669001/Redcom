@@ -352,6 +352,9 @@ typedef redcom_array_dynamic_make(const char *, RedcomCommand);
 typedef redcom_array_dynamic_make(unsigned char, RedcomRegion);
 typedef redcom_array_dynamic_make(RedcomRegion, RedcomArena);
 
+/* For string formatting. */
+typedef redcom_array_view_iterator_make(const char, RedcomLexer);
+
 /*
   ############################################################
   ########################## FLAGS ###########################
@@ -2723,23 +2726,20 @@ RED_DEF void redcom_arena_free_function(RedcomArenaGeneric *arena, size_t elemen
   ############################################################
 */
 
-RED_DEF const char *redcom_temporary_format(const char *format, ...) {
-  va_list args;
+RED_DEF const char *redcom_temporary_format_function(const char *file, int line, const char *format, ...) {
   char *result;
   size_t length;
+  va_list args;
 
   va_start(args, format);
   result = redcom_temporary_buffer + redcom_temporary_buffer_cursor;
   length = (size_t) redcom_cstring_sized_print_format_va_list(result, REDCOM_TEMPORARY_BUFFER_SIZE - redcom_temporary_buffer_cursor, format, args);
-  redcom_assert(redcom_temporary_buffer_cursor + length < REDCOM_TEMPORARY_BUFFER_SIZE, "Temporary buffer overflow.");
+  redcom_assert_from(redcom_temporary_buffer_cursor + length < REDCOM_TEMPORARY_BUFFER_SIZE, file, line, "Temporary buffer overflow.");
   redcom_temporary_buffer_cursor += length;
 
-  /* result = redcom_temporary_format_va_list(format, args); */
   va_end(args);
   return result;
 }
-
-typedef redcom_array_view_iterator_make(const char, RedcomLexer);
 
 RED_DEF size_t redcom_temporary_buffer_cursor_get(void) {
   return redcom_temporary_buffer_cursor;
@@ -2856,7 +2856,10 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
 
   redcom_string_init_from_memory_unsized(&lexer, format);
 
-  if (!redcom_array_iterator_first(&lexer)) redcom_unreachable();
+  if (!redcom_array_iterator_first(&lexer)) {
+    if (lexer.first == nullptr) redcom_unreachable();
+    return 0;
+  }
 
   end = cstring + length;
   result = 0;
@@ -3107,8 +3110,9 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
   if (cstring) {
     redcom_assert(cstring + current_length < end, "Invalid memory access.");
     REDCOM_MEMORY_COPY(cstring, current, current_length);
-    result += current_length;
   }
+
+  result += current_length;
 
   return (int) result;
 }
