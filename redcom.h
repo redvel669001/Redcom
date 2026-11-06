@@ -1928,11 +1928,11 @@ RED_DEF boolean redcom_array_remove_many_ordered_function(RedcomArray *array, si
 
 RED_DEF void redcom_array_string_display_function(const RedcomArray *array, size_t element_size) {
   size_t i;
-  const char *element;
+  const char **element;
   for (i = 0; i < redcom_array_get_count(array); i++) {
     element = redcom_array_get_element_at_index_function(array, element_size, i);
     if (element == nullptr) continue;
-    printf("%s ", element);
+    printf("%s ", *element);
   }
   putchar('\n');
 }
