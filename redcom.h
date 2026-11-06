@@ -2763,8 +2763,11 @@ RED_DEF const char *redcom_temporary_format_function(const char *file, int line,
 
   va_start(args, format);
   result = redcom_temporary_buffer + redcom_temporary_buffer_cursor;
-  length = (size_t) redcom_cstring_sized_print_format_va_list(result, REDCOM_TEMPORARY_BUFFER_SIZE - redcom_temporary_buffer_cursor, format, args);
+  length = (size_t) redcom_cstring_sized_print_format_va_list(nullptr, 0, format, args);
+  va_end(args);
   redcom_assert_from(redcom_temporary_buffer_cursor + length < REDCOM_TEMPORARY_BUFFER_SIZE, file, line, "Temporary buffer overflow.");
+  va_start(args, format);
+  redcom_cstring_sized_print_format_va_list(result, REDCOM_TEMPORARY_BUFFER_SIZE - redcom_temporary_buffer_cursor, format, args);
   redcom_temporary_buffer_cursor += length;
 
   va_end(args);
