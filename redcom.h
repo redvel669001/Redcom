@@ -1423,9 +1423,16 @@ RED_VAR size_t redcom_temporary_buffer_cursor;
   ############################################################
 */
 
-RED_DEF const char *redcom_temporary_format(const char *format, ...) REDCOM_FORMAT(1, 2) REDCOM_RETURNS_NONNULL;
+RED_DEF const char *redcom_temporary_format_function(const char *file, int line, const char *format, ...) REDCOM_FORMAT(3, 4) REDCOM_RETURNS_NONNULL;
 RED_DEF size_t redcom_temporary_buffer_cursor_get(void) REDCOM_PURE;
 RED_DEF void redcom_temporary_buffer_cursor_set(size_t cursor);
+
+#if REDCOM_STDC >= 199901
+
+#define redcom_temporary_format(format, ...)                            \
+  redcom_temporary_format_function(__FILE__, __LINE__, (format), __VA_ARGS__)
+
+#endif /* REDCOM_STDC >= 199901 */
 
 /*
   ############################################################
