@@ -24,12 +24,24 @@
 #include <unistd.h>
 
 #if defined __STDC_VERSION__
-#if __STDC_VERSION__ < 202311
-#define nullptr (void *) 0
-#endif /* __STDC_VERSION__ == 202311 */
-#else
-#define nullptr (void *) 0
+#define REDCOM_STDC __STDC_VERSION__
 #endif /* __STDC_VERSION__ */
+
+#ifndef REDCOM_STDC
+#define REDCOM_STDC 0L
+#endif /* REDCOM_STDC */
+
+#if REDCOM_STDC < 202311
+#define nullptr (void *) 0
+#endif /* REDCOM_STDC < 202311 */
+
+/* #if defined __STDC_VERSION__ */
+/* #if __STDC_VERSION__ < 202311 */
+/* #define nullptr (void *) 0 */
+/* #endif /\* __STDC_VERSION__ < 202311 *\/ */
+/* #else */
+/* #define nullptr (void *) 0 */
+/* #endif /\* __STDC_VERSION__ *\/ */
 
 /*
   #macro RED_DEF: "A prefix for all functions in redcom. If undefined, it is defined to be nothing so it doesn't cause compilation error when undefined."
@@ -617,7 +629,14 @@ RED_DEF void redcom_array_string_display_function(const RedcomArray *array, size
   Inserts to `command` the variadic arguments passed in. Equivalent to
   calling `redco_array_insert_many_variadic`.
 */
-RED_DEF void redcom_command_insert(RedcomCommandGeneric *command, size_t element_size, const char *file, int line, ...) REDCOM_NONNULL_TWO(1, 3);
+RED_DEF void redcom_command_insert_function(RedcomCommandGeneric *command, size_t element_size, const char *file, int line, ...) REDCOM_NONNULL_TWO(1, 3);
+
+#if REDCOM_STDC >= 199901
+
+#define redcom_command_insert(command, ...)                             \
+  redcom_array_insert_many((command), ((const char *[]) {__VA_ARGS__}), REDCOM_ARRAY_LENGTH(((const char *[]) {__VA_ARGS__})));
+
+#endif /* REDCOM_STDC >= 199901 */
 
 /*
   Dispalys `command` as a dynamic array of cstrings. Equivalent to
@@ -1476,6 +1495,13 @@ RED_DEF void redcom_assert_function(boolean condition, const char *file, int lin
 */
 RED_DEF void redcom_assert_format_function(boolean condition, const char *file, int line, const char *message, ...) REDCOM_NONNULL_TWO(2, 4) REDCOM_FORMAT(4, 5);
 
+#if REDCOM_STDC >= 199901
+
+#define redcom_assert_format(condition, message, ...)                   \
+  redcom_assert_format_function((condition), __FILE__, __LINE__, (message), __VA_ARGS__)
+
+#endif /* REDCOM_STDC >= 199901 */
+
 /*
   TODO: documentation
 */
@@ -1577,6 +1603,13 @@ RED_DEF void redcom_todo_function(const char *file, int line, const char *messag
   TODO: documentation
 */
 RED_DEF void redcom_todo_format_function(const char *file, int line, const char *message, ...) REDCOM_NORETURN REDCOM_NONNULL_TWO(1, 3) REDCOM_FORMAT(3, 4);
+
+#if REDCOM_STDC >= 199901
+
+#define redcom_todo_format(message, ...)                   \
+  redcom_todo_format_function(__FILE__, __LINE__, (message), __VA_ARGS__)
+
+#endif /* REDCOM_STDC >= 199901 */
 
 /*
   TODO: documentation
@@ -1950,7 +1983,7 @@ RED_DEF void redcom_array_string_display_function(const RedcomArray *array, size
   ############################################################
 */
 
-RED_DEF void redcom_command_insert(RedcomCommandGeneric *command, size_t element_size, const char *file, int line, ...) {
+RED_DEF void redcom_command_insert_function(RedcomCommandGeneric *command, size_t element_size, const char *file, int line, ...) {
   va_list args;
   va_start(args, line);
   redcom_array_insert_many_va_list(command, element_size, file, line, args);
