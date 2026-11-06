@@ -3140,6 +3140,11 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
   if (cstring) {
     redcom_assert(cstring + current_length < end, "Invalid memory access.");
     REDCOM_MEMORY_COPY(cstring, current, current_length);
+    cstring += current_length;
+    if (*cstring != '\0') {
+      *cstring = 0;
+      result++;
+    }
   }
 
   result += current_length;
