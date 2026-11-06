@@ -35,14 +35,6 @@
 #define nullptr (void *) 0
 #endif /* REDCOM_STDC < 202311 */
 
-/* #if defined __STDC_VERSION__ */
-/* #if __STDC_VERSION__ < 202311 */
-/* #define nullptr (void *) 0 */
-/* #endif /\* __STDC_VERSION__ < 202311 *\/ */
-/* #else */
-/* #define nullptr (void *) 0 */
-/* #endif /\* __STDC_VERSION__ *\/ */
-
 /*
   #macro RED_DEF: "A prefix for all functions in redcom. If undefined, it is defined to be nothing so it doesn't cause compilation error when undefined."
 */
@@ -353,8 +345,6 @@ typedef RedcomArray RedcomArgsGeneric;
 
 typedef redcom_array_view_make(RedcomElement, RedcomArrayViewHeader);
 typedef redcom_array_dynamic_make(RedcomElement, RedcomArrayDynamicHeader);
-
-/* typedef redcom_array_dynamic_iterator_make(RedcomElement, RedcomArrayHeader); */
 
 typedef redcom_array_dynamic_make(char, RedcomString);
 typedef redcom_array_view_make(const char, RedcomStringView);
