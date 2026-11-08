@@ -358,9 +358,6 @@ typedef redcom_array_dynamic_make(const char *, RedcomCommand);
 typedef redcom_array_dynamic_make(unsigned char, RedcomRegion);
 typedef redcom_array_dynamic_make(RedcomRegion, RedcomArena);
 
-/* For string formatting. */
-typedef redcom_array_view_iterator_make(const char, RedcomLexer);
-
 /*
   ############################################################
   ########################## FLAGS ###########################
@@ -2882,7 +2879,6 @@ RED_DEF int redcom_cstring_sized_print_format(char *cstring, size_t length, cons
 
 RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t length, const char *format, va_list format_arguments) {
 #define NUMBER_BUFFER_SIZE 20
-  RedcomLexer lexer;
   size_t result;
   const char *end, *current, *cstring_arg;
   size_t current_length, cstring_length, pad_length;
@@ -2895,23 +2891,17 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
 
   boolean current_is_number, current_is_cstring, current_is_pad_left, current_is_pad_right;
 
-  redcom_string_init_from_memory_unsized(&lexer, format);
-
-  if (!redcom_array_iterator_first(&lexer)) {
-    if (lexer.first == nullptr) redcom_unreachable();
-    return 0;
-  }
-
   end = cstring + length;
   result = 0;
 
-  current = lexer.iterator;
+  current = format;
   current_length = 0;
 
-  do {
-    switch (*lexer.iterator) {
+  while (*format) {
+    switch (*format) {
     case '%':
-      redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle singular \'%\' sign.");
+      format++;
+      redcom_assert(*format != '\0', "Cannot handle singular \'%\' sign.");
       current_is_number = false;
       current_is_cstring = false;
       current_is_pad_left = false;
@@ -2922,7 +2912,7 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
         cstring += current_length;
       }
       result += current_length;
-      switch (*lexer.iterator) {
+      switch (*format) {
       case '%':
         /* %% -> % literal */
         if (cstring) {
@@ -2955,8 +2945,9 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
         current_is_number = true;
         break;
       case 'l':
-        redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%l\' format.");
-        switch (*lexer.iterator) {
+        format++;
+        redcom_assert(*format != '\0', "Cannot handle \'%l\' format.");
+        switch (*format) {
         case 'd':
           /* %ld -> signed long int */
           signed_number_arg = va_arg(format_arguments, i64);
@@ -2978,20 +2969,21 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
           current_is_number = true;
           break;
         default:
-          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%l%c` isn't supported as of now.\n", *lexer.iterator);
+          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%l%c` isn't supported as of now.\n", *format);
           break;
         }
         break;
       case 'z':
-        redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%z\' format.");
-        switch (*lexer.iterator) {
+        format++;
+        redcom_assert(*format != '\0', "Cannot handle \'%z\' format.");
+        switch (*format) {
         case 'u':
           /* %zu -> size_t */
           number_arg = (u64) va_arg(format_arguments, size_t);
           current_is_number = true;
           break;
         default:
-          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%z%c` isn't supported as of now.\n", *lexer.iterator);
+          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%z%c` isn't supported as of now.\n", *format);
           break;
         }
         break;
@@ -3016,11 +3008,13 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
         current_is_cstring = true;
         break;
       case '.':
-        redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%.\' format.");
-        switch (*lexer.iterator) {
+        format++;
+        redcom_assert(*format != '\0', "Cannot handle \'%.\' format.");
+        switch (*format) {
         case '*':
-          redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%.*\' format.");
-          switch (*lexer.iterator) {
+          format++;
+          redcom_assert(*format != '\0', "Cannot handle \'%.*\' format.");
+          switch (*format) {
           case 's':
             /* %.*s -> sized cstring */
             /*
@@ -3033,22 +3027,24 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
             current_is_cstring = true;
             break;
           default:
-            redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%.*%c` isn't supported as of now.\n", *lexer.iterator);
+            redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%.*%c` isn't supported as of now.\n", *format);
             break;
           }
           break;
         default:
-          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%.%c` isn't supported as of now.\n", *lexer.iterator);
+          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%.%c` isn't supported as of now.\n", *format);
           break;
         }
         break;
 
       case '*':
-        redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%*\' format.");
-        switch (*lexer.iterator) {
+        format++;
+        redcom_assert(*format != '\0', "Cannot handle \'%*\' format.");
+        switch (*format) {
         case '.':
-          redcom_assert(redcom_array_iterator_next(&lexer), "Cannot handle \'%*\' format.");
-          switch (*lexer.iterator) {
+          format++;
+          redcom_assert(*format != '\0', "Cannot handle \'%*\' format.");
+          switch (*format) {
           case 's':
             /* %*.s -> padding */
             /*
@@ -3066,7 +3062,7 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
             result += cstring_length;
             break;
           default:
-            redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%*.%c` isn't supported as of now.\n", *lexer.iterator);
+            redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%*.%c` isn't supported as of now.\n", *format);
             break;
           }
           break;
@@ -3085,13 +3081,13 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
           current_is_cstring = true;
           break;
         default:
-          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%*%c` isn't supported as of now.\n", *lexer.iterator);
+          redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%*%c` isn't supported as of now.\n", *format);
           break;
         }
         break;
 
       default:
-        redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%%c` isn't supported as of now.\n", *lexer.iterator);
+        redcom_todo_format_function(REDCOM_LOCATION, "Format specifier `%%%c` isn't supported as of now.\n", *format);
         break;
       }
 
@@ -3139,14 +3135,15 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
         Point one ahead of iterator cause it is currently pointing at
         the last character of the format specifier.
       */
-      current = lexer.iterator + 1;
+      current = format + 1;
       current_length = 0;
       break;
     default:
       current_length++;
       break;
     }
-  } while (redcom_array_iterator_next(&lexer));
+    format++;
+  }
 
   if (cstring) {
     redcom_assert(cstring + current_length < end, "Invalid memory access.");
