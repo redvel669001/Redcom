@@ -192,6 +192,10 @@
 #define REDCOM_MEMORY_SIZED_COMPARE memcmp
 #endif /* REDCOM_MEMORY_SIZED_COMPARE */
 
+#ifndef REDCOM_CSTRING_SIZED_PRINT_FORMAT_VA_LIST
+#define REDCOM_CSTRING_SIZED_PRINT_FORMAT_VA_LIST redcom_cstring_sized_print_format_va_list
+#endif /* REDCOM_CSTRING_SIZED_PRINT_FORMAT_VA_LIST */
+
 #if defined(__WIN32)
 
 typedef char i8;
@@ -2761,16 +2765,20 @@ RED_DEF const char *redcom_temporary_format_function(const char *file, int line,
   size_t length;
   va_list args;
 
+  /* Get the size required for the format printing. */
   va_start(args, format);
   result = redcom_temporary_buffer + redcom_temporary_buffer_cursor;
-  length = (size_t) redcom_cstring_sized_print_format_va_list(nullptr, 0, format, args);
+  length = (size_t) REDCOM_CSTRING_SIZED_PRINT_FORMAT_VA_LIST(nullptr, 0, format, args);
   va_end(args);
-  redcom_assert_from(redcom_temporary_buffer_cursor + length < REDCOM_TEMPORARY_BUFFER_SIZE, file, line, "Temporary buffer overflow.");
-  va_start(args, format);
-  redcom_cstring_sized_print_format_va_list(result, REDCOM_TEMPORARY_BUFFER_SIZE - redcom_temporary_buffer_cursor, format, args);
-  redcom_temporary_buffer_cursor += length;
 
+  redcom_assert_from(redcom_temporary_buffer_cursor + length < REDCOM_TEMPORARY_BUFFER_SIZE, file, line, "Temporary buffer overflow.");
+
+  /* Format print into the temporary buffer. */
+  va_start(args, format);
+  REDCOM_CSTRING_SIZED_PRINT_FORMAT_VA_LIST(result, REDCOM_TEMPORARY_BUFFER_SIZE - redcom_temporary_buffer_cursor, format, args);
+  redcom_temporary_buffer_cursor += length;
   va_end(args);
+
   return result;
 }
 
