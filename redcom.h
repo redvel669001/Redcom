@@ -412,12 +412,14 @@ typedef union {
 struct RedcomFlag {
   const char *name_short, *name_long, *description;
   RedcomFlagType type;
-  boolean parsed;
-  u8 padding[3];
+  boolean parsed, mandatory;
+  u8 padding[2];
   RedcomFlagValue value, default_value;
 };
 
 REDCOM_BUILTIN_STATIC_ASSERT(sizeof(RedcomFlag) == 48, "Flag struct has changed. Update relevant functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_OFFSET_OF(RedcomFlag, padding) == 30, "Flag struct has changed. Update relevant functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_SIZE_OF_MEMBER(RedcomFlag, padding) == 2, "Flag struct has changed. Update relevant functions accordingly.");
 
 typedef redcom_array_dynamic_make(RedcomFlag, RedcomFlags);
 typedef redcom_array_dynamic_iterator_make(const char *, RedcomArgs);
@@ -1288,6 +1290,11 @@ RED_DEF void redcom_flag_alloc_in_flags_function(RedcomFlagsGeneric *flags, size
 #define redcom_flag_alloc_in_flags(flags, name_short, name_long, description, flag_type, default_value) \
   redcom_flag_alloc_in_flags_function((flags), sizeof *(flags)->first, (name_short), (name_long), (description), (flag_type), (default_value), __FILE__, __LINE__)
 
+RED_DEF void redcom_flag_alloc_mandatory_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, int line) REDCOM_NONNULL_FIVE(1, 3, 4, 5, 8);
+
+#define redcom_flag_alloc_mandatory_in_flags(flags, name_short, name_long, description, flag_type, default_value) \
+  redcom_flag_alloc_mandatory_in_flags_function((flags), sizeof *(flags)->first, (name_short), (name_long), (description), (flag_type), (default_value), __FILE__, __LINE__)
+
 /*
   Returns a pointer to `RedcomFlag` at `index` in `flags`.
 */
@@ -1353,6 +1360,11 @@ RED_DEF boolean redcom_flags_parse_function(RedcomArgsGeneric *args, size_t elem
 
 #define redcom_flags_parse(args, flags)                                 \
   redcom_flags_parse_function(args, sizeof *(args)->first, &redcom_array_get_iterator_element(args), (flags), sizeof *(flags)->first, __FILE__, __LINE__)
+
+RED_DEF boolean redcom_flags_check_for_mandatory_flags_function(const RedcomFlagsGeneric *flags, size_t element_size) REDCOM_NONNULL_ONE(1);
+
+#define redcom_flags_check_for_mandatory_flags(flags)                   \
+  redcom_flags_check_for_mandatory_flags_function((flags), sizeof *(flags)->first)
 
 /*
   Returns a comfortable padding for printing flags when necessary to
@@ -2486,9 +2498,10 @@ RED_DEF boolean redcom_file_get_time(const char *path, struct stat *statbuf) {
   ############################################################
 */
 
-}
-
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_FLAG_TYPE_COUNT == 3, "Supported flag type count has changed. Update relevant structs and functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(sizeof(RedcomFlag) == 48, "Flag struct has changed. Update relevant functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_OFFSET_OF(RedcomFlag, padding) == 30, "Flag struct has changed. Update relevant functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_SIZE_OF_MEMBER(RedcomFlag, padding) == 2, "Flag struct has changed. Update relevant functions accordingly.");
 RED_DEF void redcom_flag_alloc_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, int line) {
   RedcomFlag flag;
   REDCOM_MEMORY_SET(&flag, 0, sizeof flag);
@@ -2496,6 +2509,23 @@ RED_DEF void redcom_flag_alloc_in_flags_function(RedcomFlagsGeneric *flags, size
   flag.name_long = name_long;
   flag.description = description;
   flag.type = flag_type;
+  flag.mandatory = false;
+  flag.default_value = default_value;
+  redcom_array_insert_function(flags, element_size, &flag, file, line);
+}
+
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_FLAG_TYPE_COUNT == 3, "Supported flag type count has changed. Update relevant structs and functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(sizeof(RedcomFlag) == 48, "Flag struct has changed. Update relevant functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_OFFSET_OF(RedcomFlag, padding) == 30, "Flag struct has changed. Update relevant functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_SIZE_OF_MEMBER(RedcomFlag, padding) == 2, "Flag struct has changed. Update relevant functions accordingly.");
+RED_DEF void redcom_flag_alloc_mandatory_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, int line) {
+  RedcomFlag flag;
+  REDCOM_MEMORY_SET(&flag, 0, sizeof flag);
+  flag.name_short = name_short;
+  flag.name_long = name_long;
+  flag.description = description;
+  flag.type = flag_type;
+  flag.mandatory = true;
   flag.default_value = default_value;
   redcom_array_insert_function(flags, element_size, &flag, file, line);
 }
@@ -2550,6 +2580,8 @@ RED_DEF boolean redcom_parse_numeric_argument(const char *arg, u64 *result) {
 
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_FLAG_TYPE_COUNT == 3, "Supported flag type count has changed. Update relevant structs and functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(sizeof(RedcomFlag) == 48, "Flag struct has changed. Update relevant functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_OFFSET_OF(RedcomFlag, padding) == 30, "Flag struct has changed. Update relevant functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_SIZE_OF_MEMBER(RedcomFlag, padding) == 2, "Flag struct has changed. Update relevant functions accordingly.");
 RED_DEF boolean redcom_flags_parse_function(RedcomArgsGeneric *args, size_t element_size, RedcomElement *iterator, RedcomFlagsGeneric *flags, size_t flags_element_size, const char *file, int line) {
   size_t i;
   u64 value;
@@ -2595,6 +2627,17 @@ RED_DEF boolean redcom_flags_parse_function(RedcomArgsGeneric *args, size_t elem
   return true;
 }
 
+RED_DEF boolean redcom_flags_check_for_mandatory_flags_function(const RedcomFlagsGeneric *flags, size_t element_size) {
+  const RedcomFlag *flag;
+  size_t i;
+  for (i = 0; i < redcom_array_get_count(flags); i++) {
+    flag = redcom_array_get_element_at_index_function(flags, element_size, i);
+    if (!flag->mandatory) continue;
+    if (!flag->parsed) return false;
+  }
+  return true;
+}
+
 RED_DEF size_t redcom_max_pad_from_max_length(size_t max_length) {
   size_t max_pad, max_pad_rem;
   max_pad = max_length;
@@ -2606,6 +2649,8 @@ RED_DEF size_t redcom_max_pad_from_max_length(size_t max_length) {
 
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_FLAG_TYPE_COUNT == 3, "Supported flag type count has changed. Update relevant structs and functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(sizeof(RedcomFlag) == 48, "Flag struct has changed. Update relevant functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_OFFSET_OF(RedcomFlag, padding) == 30, "Flag struct has changed. Update relevant functions accordingly.");
+REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_SIZE_OF_MEMBER(RedcomFlag, padding) == 2, "Flag struct has changed. Update relevant functions accordingly.");
 RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_name, const RedcomFlagsGeneric *flags, size_t element_size, const char *file, int line) {
   const RedcomFlag *flag;
   size_t i, length;
@@ -2664,6 +2709,7 @@ RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_
               flag->name_long, (int) name_long_pad, "");
       fprintf(output_file, "    %s\n", flag->description);
       fprintf(output_file, "    Default value: %s.\n", flag_default_bool ? "true" : "false");
+      fprintf(output_file, "    Mandatory: %s.\n", flag->mandatory ? "true" : "false");
       break;
     case REDCOM_FLAG_TYPE_UNSIGNED_64:
       flag_default_number = flag->default_value.number;
@@ -2674,6 +2720,7 @@ RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_
               flag->name_long, (int) name_long_pad, "");
       fprintf(output_file, "    %s\n", flag->description);
       fprintf(output_file, "    Default value: " U64_FMT ".\n", flag_default_number);
+      fprintf(output_file, "    Mandatory: %s.\n", flag->mandatory ? "true" : "false");
       break;
     case REDCOM_FLAG_TYPE_CSTRING:
       flag_default_string = flag->default_value.cstring;
@@ -2685,6 +2732,7 @@ RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_
               flag->name_long, (int) name_long_pad, "");
       fprintf(output_file, "    %s\n", flag->description);
       fprintf(output_file, "    Default value: %s.\n", flag_default_string);
+      fprintf(output_file, "    Mandatory: %s.\n", flag->mandatory ? "true" : "false");
       break;
     case REDCOM_FLAG_TYPE_COUNT: default:
       redcom_unreachable_from(file, line);
