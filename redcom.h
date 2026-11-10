@@ -1,7 +1,6 @@
 #ifndef REDCOM_H_
 #define REDCOM_H_
 
-/* TODO: add support for mandatory flags. */
 /* TODO: add support for more flag types. */
 
 #include <stddef.h>
@@ -1282,7 +1281,6 @@ RED_DEF boolean redcom_file_get_time(const char *path, struct stat *statbuf) RED
 
   Intended to be used through the macro `redcom_flag_alloc_in_flags`.
 
-  TODO: add support for mandatory flags.
   TODO: add support for more flag types.
 */
 RED_DEF void redcom_flag_alloc_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, int line) REDCOM_NONNULL_FIVE(1, 3, 4, 5, 8);
@@ -1303,7 +1301,6 @@ RED_DEF RedcomFlag *redcom_flags_get_flag_at_index_function(const RedcomFlagsGen
 #define redcom_flags_get_flag_at_index(flags, index)                    \
   redcom_flags_get_flag_at_index_function((flags), sizeof *(flags)->first, (index))
 
-/* TODO: add support for mandatory flags. */
 /* TODO: add support for more flag types. */
 
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_FLAG_TYPE_COUNT == 3, "Supported flag type count has changed. Update relevant structs and functions accordingly.");
@@ -1382,13 +1379,13 @@ RED_DEF size_t redcom_max_pad_from_max_length(size_t max_length) REDCOM_CONST;
   `name_short` [...padding...] | `name_long` [...padding...] :
       `description`
       Default value: `default_value`.
+      Mandatory: `mandatory`.
   ```
 
   Every flag is printed similarly.
 
   Intended to be used through the macro `redcom_print_usage`.
 
-  TODO: add support for mandatory flags.
   TODO: add support for more flag types.
 */
 RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_name, const RedcomFlagsGeneric *flags, size_t element_size, const char *file, int line) REDCOM_NONNULL_FOUR(1, 2, 3, 5);
