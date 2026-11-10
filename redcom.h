@@ -1358,10 +1358,10 @@ RED_DEF boolean redcom_flags_parse_function(RedcomArgsGeneric *args, size_t elem
 #define redcom_flags_parse(args, flags)                                 \
   redcom_flags_parse_function(args, sizeof *(args)->first, &redcom_array_get_iterator_element(args), (flags), sizeof *(flags)->first, __FILE__, __LINE__)
 
-RED_DEF boolean redcom_flags_check_for_mandatory_flags_function(const RedcomFlagsGeneric *flags, size_t element_size) REDCOM_NONNULL_ONE(1);
+RED_DEF boolean redcom_flags_check_for_mandatory_flags_function(const RedcomFlagsGeneric *flags, size_t element_size, boolean log_errors) REDCOM_NONNULL_ONE(1);
 
-#define redcom_flags_check_for_mandatory_flags(flags)                   \
-  redcom_flags_check_for_mandatory_flags_function((flags), sizeof *(flags)->first)
+#define redcom_flags_check_for_mandatory_flags(flags, log_errors)       \
+  redcom_flags_check_for_mandatory_flags_function((flags), sizeof *(flags)->first, (log_errors))
 
 /*
   Returns a comfortable padding for printing flags when necessary to
@@ -2624,15 +2624,22 @@ RED_DEF boolean redcom_flags_parse_function(RedcomArgsGeneric *args, size_t elem
   return true;
 }
 
-RED_DEF boolean redcom_flags_check_for_mandatory_flags_function(const RedcomFlagsGeneric *flags, size_t element_size) {
+/* TODO: maybe add padding but that might be a bit much */
+RED_DEF boolean redcom_flags_check_for_mandatory_flags_function(const RedcomFlagsGeneric *flags, size_t element_size, boolean log_errors) {
   const RedcomFlag *flag;
   size_t i;
+  boolean result;
+  result = true;
   for (i = 0; i < redcom_array_get_count(flags); i++) {
     flag = redcom_array_get_element_at_index_function(flags, element_size, i);
     if (!flag->mandatory) continue;
-    if (!flag->parsed) return false;
+    if (!flag->parsed) {
+      if (!log_errors) return false;
+      fprintf(stderr, "Error: flag `%s` | `%s` is mandatory!\n", flag->name_short, flag->name_long);
+      result = false;
+    }
   }
-  return true;
+  return result;
 }
 
 RED_DEF size_t redcom_max_pad_from_max_length(size_t max_length) {
