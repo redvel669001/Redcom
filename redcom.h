@@ -2945,6 +2945,7 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
       current_is_cstring = false;
       current_is_pad_left = false;
       current_is_pad_right = false;
+      pad_length = 0;
       if (cstring) {
         redcom_assert(cstring + current_length < end, "Invalid memory access.");
         REDCOM_MEMORY_COPY(cstring, current, current_length);
