@@ -3201,28 +3201,106 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
 }
 
 RED_DEF void redcom_cstring_copy_sized(char *destination, const char *source, size_t size) {
+  /*
+    Get to an even 8-byte address to copy in 8-byte chunks, if
+    possible.
+  */
+
+  while (((size_t) destination % 8) != 0 || ((size_t) source % 8) != 0) {
+    if (size == 0) return;
+    *destination = *source;
+    destination++;
+    source++;
+    size--;
+  }
+
+  /*
+    Get to an even 64 byte address if the CPU supports 64-byte vector
+    registers, to copy in 64-byte chunks.
+
+    If the CPU doesn't support 64-byte vector registers, try to get to
+    an even 32-byte address, to copy in 32-byte chunks.
+
+    If the CPU doesn't support 32-byte vector registers, try to get to
+    an even 16-byte address, to copy in 16-byte chunks.
+
+    If the CPU doesn't support 16-byte vector registers, just keep
+    copying in 8-byte chunks for as long as possible.
+  */
+
+  while (size / 8) {
+#ifdef __AVX512F__
+    if (((size_t) destination % 64) == 0 && ((size_t) source % 64) == 0) break;
+#else
+
+#ifdef __AVX2__
+    if (((size_t) destination % 32) == 0 && ((size_t) source % 32) == 0) break;
+#else
+
+#ifdef __AVX__
+    if (((size_t) destination % 16) == 0 && ((size_t) source % 16) == 0) break;
+#endif /* __AVX__ */
+
+#endif /* __AVX2__ */
+
+#endif /* __AVX512F__ */
+    *(u64 *) destination = *(const u64 *) source;
+    destination += 8;
+    source += 8;
+    size -= 8;
+    if (size == 0) return;
+  }
+
+  /*
+    Copy by 64-byte chunks if the CPU supports 64-byte vector
+    registers.
+  */
+
+#ifdef __AVX512F__
   while (size / 64) {
-    *(RedcomBytes64 *) destination = *(const RedcomBytes64 *) source;
+    *(U64Vector8 *) destination = *(const U64Vector8 *) source;
     destination += 64;
     source += 64;
     size -= 64;
   }
+#endif /* __AVX512F__ */
 
-  if (size / 32) {
-    *(RedcomBytes32 *) destination = *(const RedcomBytes32 *) source;
+  /*
+    Copy by 32-byte chunks if the CPU supports 32-byte vector
+    registers.
+  */
+
+#ifdef __AVX2__
+  while (size / 32) {
+    *(U64Vector4 *) destination = *(const U64Vector4 *) source;
     destination += 32;
     source += 32;
     size -= 32;
   }
+#endif /* __AVX2__ */
 
-  if (size / 16) {
-    *(RedcomBytes16 *) destination = *(const RedcomBytes16 *) source;
+  /*
+    Copy by 16-byte chunks if the CPU supports 16-byte vector
+    registers.
+  */
+
+#ifdef __AVX__
+  while (size / 16) {
+    *(U64Vector2 *) destination = *(const U64Vector2 *) source;
     destination += 16;
     source += 16;
     size -= 16;
   }
+#endif /* __AVX__ */
 
-  if (size / 8) {
+  /*
+    Copy whatever remains by 8-byte chunks, then the ramining bytes in
+    a 4-byte chunk, then a 2-byte chunk, than a 1-byte chunk, in
+    whichever order sums up to the remaining bytes to be copied (0-7
+    bytes).
+  */
+
+  while (size / 8) {
     *(u64 *) destination = *(const u64 *) source;
     destination += 8;
     source += 8;
