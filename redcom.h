@@ -253,6 +253,30 @@ typedef bool boolean;
 #endif /* false */
 
 /*
+  Fallback for offsetof.
+*/
+#define REDCOM_OFFSET_OF_FALLBACK(type, member) \
+  (size_t) &((type *) (0))->member
+
+#ifndef REDCOM_OFFSET_OF
+#ifdef offsetof
+#define REDCOM_OFFSET_OF offsetof
+#endif /* offsetof */
+#endif /* REDCOM_OFFSET_OF */
+
+#ifndef REDCOM_OFFSET_OF
+#define REDCOM_OFFSET_OF REDCOM_OFFSET_OF_FALLBACK
+#endif /* REDCOM_OFFSET_OF */
+
+
+/*
+  For calculating the size of a member variable. Could be useful for
+  static assertions.
+*/
+#define REDCOM_SIZE_OF_MEMBER(type, member)     \
+  sizeof ((type *)0)->member
+
+/*
   ############################################################
   ####################### ARRAY TYPES ########################
   ############################################################
