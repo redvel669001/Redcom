@@ -1276,17 +1276,6 @@ RED_DEF boolean redcom_file_get_time(const char *path, struct stat *statbuf) RED
 */
 
 /*
-  Allocates a RedcomFlag on the heap, initializes it, and returns a
-  pointer to it.
-
-  Intended to be used through the macro `redcom_flag_alloc`.
-*/
-RED_DEF RedcomFlag *redcom_flag_alloc_function(const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, int line) REDCOM_RETURNS_NONNULL REDCOM_NONNULL_FOUR(1, 2, 3, 6);
-
-#define redcom_flag_alloc(name_short, name_long, description, flag_type, default_value) \
-  redcom_flag_alloc_function((name_short), (name_long), (description), (flag_type), (default_value), __FILE__, __LINE__)
-
-/*
   Allocates a RedcomFlag in `flags`.
 
   Intended to be used through the macro `redcom_flag_alloc_in_flags`.
@@ -1473,16 +1462,6 @@ RED_DEF void redcom_temporary_buffer_cursor_set(size_t cursor);
   ############### STANDARD LIBRARY REPLACEMENT ###############
   ############################################################
 */
-
-/*
-  Fallback for offsetof.
-*/
-#define REDCOM_OFFSET_OF_FALLBACK(type, member) \
-  (size_t) &((type *) (0))->member
-
-#ifndef REDCOM_OFFSET_OF
-#define REDCOM_OFFSET_OF offsetof
-#endif /* REDCOM_OFFSET_OF */
 
 /*
   TODO: documentation
@@ -2507,18 +2486,6 @@ RED_DEF boolean redcom_file_get_time(const char *path, struct stat *statbuf) {
   ############################################################
 */
 
-RED_DEF RedcomFlag *redcom_flag_alloc_function(const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, int line) {
-  RedcomFlag header, *result;
-  REDCOM_MEMORY_SET(&header, 0, sizeof header);
-  header.name_short = name_short;
-  header.name_long = name_long;
-  header.description = description;
-  header.type = flag_type;
-  header.default_value = default_value;
-  result = malloc(sizeof *result);
-  redcom_assert_from(result != nullptr, file, line, "Flag allocation failed.");
-  *result = header;
-  return result;
 }
 
 REDCOM_BUILTIN_STATIC_ASSERT(sizeof(RedcomFlag) == 48, "Flag struct has changed. Update relevant functions accordingly.");
