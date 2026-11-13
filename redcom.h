@@ -1995,7 +1995,7 @@ RED_DEF void redcom_array_string_display_function(const RedcomArray *array, size
   const char **element;
   for (i = 0; i < redcom_array_get_count(array); i++) {
     element = redcom_array_get_element_at_index_function(array, element_size, i);
-    if (element == nullptr) continue;
+    if (*element == nullptr) continue;
     printf("%s ", *element);
   }
   putchar('\n');
