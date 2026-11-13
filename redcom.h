@@ -2808,7 +2808,7 @@ RED_DEF const char *redcom_temporary_format_function(const char *file, int line,
   /* Get the size required for the format printing. */
   va_start(args, format);
   result = redcom_temporary_buffer + redcom_temporary_buffer_cursor;
-  length = (size_t) REDCOM_CSTRING_SIZED_PRINT_FORMAT_VA_LIST(nullptr, 0, format, args);
+  length = (size_t) REDCOM_CSTRING_SIZED_PRINT_FORMAT_VA_LIST(nullptr, 0, format, args) + 1;
   va_end(args);
 
   redcom_assert_from(redcom_temporary_buffer_cursor + length < REDCOM_TEMPORARY_BUFFER_SIZE, file, line, "Temporary buffer overflow.");
