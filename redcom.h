@@ -3023,7 +3023,7 @@ RED_DEF int redcom_cstring_sized_print_format_va_list(char *cstring, size_t leng
         switch (*format) {
         case 'u':
           /* %zu -> size_t */
-          number_arg = (u64) va_arg(format_arguments, size_t);
+          number_arg = va_arg(format_arguments, size_t);
           current_is_number = true;
           break;
         default:
