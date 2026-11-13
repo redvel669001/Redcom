@@ -1,0 +1,12 @@
+#+author: RedVel
+#+name: README
+#+description: Some details about this repo.
+
+* About Redcom
+Redcom is a header-only library for making a build system.
+
+* How To Use
+Redcom is a header-only library, meaning you simply need to include it, and you're just about good to go. You may want to define some macros to customize its behavior, and you will need to define the macro `REDCOMP_IMPLEMENTATION` in some file, but that's just about all there is to consider.
+
+Redcom is intended to also be used as a shared object (dynamic library), so you might want to include the header and compile it separately, for faster builds.
+
