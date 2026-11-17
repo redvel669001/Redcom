@@ -2019,6 +2019,8 @@ RED_DEF void redcom_command_display_function(const RedcomCommandGeneric *command
   redcom_array_string_display_function(command, element_size);
 }
 
+#if defined(__linux__)
+
 RED_DEF boolean redcom_command_run_function(RedcomCommandGeneric *command, size_t element_size, boolean display, const char *file, int line) {
   RedcomArrayViewHeader *header;
   boolean success;
@@ -2078,6 +2080,8 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
 
   return true;
 }
+
+#endif /* __linux__ */
 
 /*
   ############################################################
