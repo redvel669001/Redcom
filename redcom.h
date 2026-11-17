@@ -327,6 +327,13 @@ typedef struct RedcomFlag RedcomFlag;
 typedef RedcomArray RedcomFlagsGeneric;
 typedef RedcomArray RedcomArgsGeneric;
 
+#if defined(__linux__)
+
+/* RedcomArgs  - array of pid_t. */
+typedef RedcomArray RedcomProcessesGeneric;
+
+#endif /* __linux__ */
+
 /*
   TODO: Documentation
 */
@@ -401,6 +408,12 @@ typedef redcom_array_dynamic_make(const char *, RedcomCommand);
 
 typedef redcom_array_dynamic_make(unsigned char, RedcomRegion);
 typedef redcom_array_dynamic_make(RedcomRegion, RedcomArena);
+
+#if defined(__linux__)
+
+typedef redcom_array_dynamic_make(pid_t, RedcomProcesses);
+
+#endif /* __linux__ */
 
 /*
   ############################################################
@@ -711,6 +724,38 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
 
 #define redcom_command_run_call_command(command, display)               \
   redcom_command_run_call_command_function((command), sizeof *(command)->first, (display), __FILE__, __LINE__)
+
+/*
+  TODO: documentation
+*/
+RED_DEF boolean redcom_command_run_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, int line);
+
+#define redcom_command_run_async(command, processes, display)           \
+  redcom_command_run_async_function((command), sizeof *(command)->first, (processes), sizeof *(processes)->first, (display), __FILE__, __LINE__)
+
+/*
+  TODO: documentation
+*/
+RED_DEF boolean redcom_command_run_call_command_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, int line);
+
+#define redcom_command_run_call_command_async(command, processes, display) \
+  redcom_command_run_call_command_async_function((command), sizeof *(command)->first, (processes), sizeof *(processes)->first, (display), __FILE__, __LINE__)
+
+/*
+  TODO: documentation
+*/
+RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char *file, int line);
+
+#define redcom_process_wait(process)                            \
+  redcom_process_wait_function((process), __FILE__, __LINE__)
+
+/*
+  TODO: documentation
+*/
+RED_DEF boolean redcom_processes_flush_function(RedcomProcessesGeneric *processes, size_t element_size, const char *file, int line);
+
+#define redcom_processes_flush(processes)                               \
+  redcom_processes_flush_function((processes), sizeof *(processes)->first, __FILE__, __LINE__)
 
 #endif /* __linux__ */
 
@@ -2079,6 +2124,89 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
   }
 
   return true;
+}
+
+RED_DEF boolean redcom_command_run_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, int line) {
+  RedcomArrayViewHeader *header;
+  boolean success;
+  header = command;
+  redcom_assert_from(header->first != nullptr, file, line, "Cannot run an empty command.");
+  redcom_array_insert_function(command, element_size, nullptr, file, line);
+  success = redcom_command_run_call_command_async_function(command, element_size, processes, process_size, display, file, line);
+  header->count = 0;
+  return success;
+}
+
+RED_DEF boolean redcom_command_run_call_command_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, int line) {
+  pid_t cpid;
+  const char **args;
+
+  if (display) redcom_command_display_function(command, element_size);
+
+  cpid = fork();
+
+  if (cpid < 0) {
+    fprintf(stderr, "%s:%d: error: could not fork child process.\n", file, line);
+    return false;
+  }
+
+  if (cpid == 0) {
+    args = redcom_array_get_array(command);
+    if (execvp(*args, (char *const *) args) < 0) {
+      fprintf(stderr, "%s:%d: error: could not exec child process for %s.\n", file, line, *args);
+      return false;
+    }
+  }
+
+  redcom_array_insert_function(processes, process_size, &cpid, file, line);
+
+  return true;
+}
+
+RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char *file, int line) {
+  pid_t cpid;
+  int wstatus, exit_status;
+
+  cpid = *(const pid_t *) process;
+
+  while (true) {
+    wstatus = 0;
+    if (waitpid(cpid, &wstatus, 0) < 0) {
+      fprintf(stderr, "%s:%d: error: could not wait on command (pid %d).\n", file, line, cpid);
+      return false;
+    }
+
+    if (WIFEXITED(wstatus)) {
+      exit_status = WEXITSTATUS(wstatus);
+
+      if (exit_status != 0) {
+        fprintf(stderr, "%s:%d: error: command exited with exit code %d.\n", file, line, exit_status);
+        return false;
+      }
+
+      break;
+    }
+
+    if (WIFSIGNALED(wstatus)) {
+      fprintf(stderr, "%s:%d: error: command process was terminated by signal %d.\n", file, line, WTERMSIG(wstatus));
+      return false;
+    }
+  }
+
+  return true;
+}
+
+RED_DEF boolean redcom_processes_flush_function(RedcomProcessesGeneric *processes, size_t element_size, const char *file, int line) {
+  RedcomArrayViewHeader *header;
+  size_t i;
+  boolean success;
+  header = processes;
+  success = true;
+  for (i = 0; i < header->count; i++) {
+    success = success && redcom_process_wait_function(redcom_array_get_element_at_index_function(processes, element_size, i), file, line);
+  }
+  header->count = 0;
+  return success;
 }
 
 #endif /* __linux__ */
