@@ -218,20 +218,20 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 #if defined(__WIN32)
 
-typedef char i8;
-typedef short int i16;
-typedef int i32;
-typedef long long int i64;
+typedef __int8 i8;
+typedef __int16 i16;
+typedef __int32 i32;
+typedef __int64 i64;
 
-typedef unsigned char u8;
-typedef unsigned short int u16;
-typedef unsigned int u32;
-typedef unsigned long long int u64;
+typedef unsigned __int8 u8;
+typedef unsigned __int16 u16;
+typedef unsigned __int32 u32;
+typedef unsigned __int64 u64;
 
 #define I64_FMT "%lld"
 #define U64_FMT "%llu"
 
-typedef long long int RedcomFileSize;
+typedef __int64 RedcomFileSize;
 
 #define REDCOM_FILE_SIZE_FMT "%lld"
 
@@ -1541,6 +1541,16 @@ RED_DEF void redcom_temporary_buffer_cursor_set(size_t cursor);
 /*
   TODO: documentation
 */
+RED_DEF int redcom_fseek(FILE *stream, RedcomFileSize offset, int origin) REDCOM_NONNULL_ONE(1);
+
+/*
+  TODO: documentation
+*/
+RED_DEF RedcomFileSize redcom_ftell(FILE *stream) REDCOM_NONNULL_ONE(1);
+
+/*
+  TODO: documentation
+*/
 RED_DEF void redcom_abort_format(const char *format, ...) REDCOM_NORETURN REDCOM_NONNULL_ONE(1) REDCOM_FORMAT(1, 2);
 
 /*
@@ -2342,13 +2352,13 @@ RED_DEF boolean redcom_array_read_from_file_function(RedcomArray *array, size_t 
     return false;
   }
 
-  if (fseek(input_file, 0, SEEK_END) != 0) {
+  if (redcom_fseek(input_file, 0, SEEK_END) != 0) {
     fprintf(stderr, "%s:%d: error: Could not seek to the end of file `%s`.\n", file, line, path);
     fclose(input_file);
     return false;
   }
 
-  file_size = ftell(input_file);
+  file_size = redcom_ftell(input_file);
   if (file_size == -1) {
     fprintf(stderr, "%s:%d: error: Could not measure size of file `%s`.\n", file, line, path);
     fclose(input_file);
@@ -2357,7 +2367,7 @@ RED_DEF boolean redcom_array_read_from_file_function(RedcomArray *array, size_t 
 
   redcom_array_reserve_exact_function(header, element_size, (size_t) (file_size) / element_size, file, line);
 
-  fseek(input_file, 0, SEEK_SET);
+  redcom_fseek(input_file, 0, SEEK_SET);
   if (fread(header->first, element_size, header->reserved, input_file) == 0) {
     fprintf(stderr, "%s:%d: error: Could not read file `%s`. Either was an error, or the file was empty.\n", file, line, path);
     fclose(input_file);
@@ -2386,7 +2396,7 @@ RED_DEF boolean redcom_array_write_to_file_function(const RedcomArray *array, si
     return false;
   }
 
-  fseek(output_file, 0, SEEK_SET);
+  redcom_fseek(output_file, 0, SEEK_SET);
 
   if (fwrite(header->first, element_size, header->count, output_file) != header->count) {
     fprintf(stderr, "%s:%d: error: Could not write to file `%s`.\n", file, line, path);
@@ -2988,6 +2998,30 @@ RED_DEF void redcom_temporary_buffer_cursor_set(size_t cursor) {
   ############### STANDARD LIBRARY REPLACEMENT ###############
   ############################################################
 */
+
+RED_DEF int redcom_fseek(FILE *stream, RedcomFileSize offset, int origin) {
+#if defined(__WIN32)
+  return _fseeki64(stream, offset, origin);
+#else
+
+#if defined(__linux__)
+  return fseek(stream, offset, origin);
+#endif /* __linux__ */
+
+#endif /* __WIN32 */
+}
+
+RED_DEF RedcomFileSize redcom_ftell(FILE *stream) {
+#if defined(__WIN32)
+  return _ftelli64(stream);
+#else
+
+#if defined(__linux__)
+  return ftell(stream);
+#endif /* __linux__ */
+
+#endif /* __WIN32 */
+}
 
 RED_DEF void redcom_abort_format(const char *format, ...) {
   va_list args;
