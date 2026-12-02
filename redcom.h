@@ -2104,7 +2104,7 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
   if (cpid == 0) {
     args = redcom_array_get_array(command);
     if (execvp(*args, (char *const *) args) < 0) {
-      fprintf(stderr, "%s:%d: error: could not exec child process for %s\n", file, line, *args);
+      fprintf(stderr, "%s:%d: error: could not exec child process for `%s`.\n", file, line, *args);
       return false;
     }
   }
@@ -2112,7 +2112,7 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
   while (true) {
     wstatus = 0;
     if (waitpid(cpid, &wstatus, 0) < 0) {
-      fprintf(stderr, "%s:%d: error: could not wait on command (pid %d)", file, line, cpid);
+      fprintf(stderr, "%s:%d: error: could not wait on command (pid %d).\n", file, line, cpid);
       return false;
     }
 
@@ -2120,7 +2120,7 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
       exit_status = WEXITSTATUS(wstatus);
 
       if (exit_status != 0) {
-        fprintf(stderr, "%s:%d: error: command exited with exit code %d", file, line, exit_status);
+        fprintf(stderr, "%s:%d: error: command exited with exit code %d.\n", file, line, exit_status);
         return false;
       }
 
@@ -2128,7 +2128,7 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
     }
 
     if (WIFSIGNALED(wstatus)) {
-      fprintf(stderr, "%s:%d: error: command process was terminated by signal %d", file, line, WTERMSIG(wstatus));
+      fprintf(stderr, "%s:%d: error: command process was terminated by signal %d.\n", file, line, WTERMSIG(wstatus));
       return false;
     }
   }
@@ -2163,7 +2163,7 @@ RED_DEF boolean redcom_command_run_call_command_async_function(RedcomCommandGene
   if (cpid == 0) {
     args = redcom_array_get_array(command);
     if (execvp(*args, (char *const *) args) < 0) {
-      fprintf(stderr, "%s:%d: error: could not exec child process for %s.\n", file, line, *args);
+      fprintf(stderr, "%s:%d: error: could not exec child process for `%s`.\n", file, line, *args);
       return false;
     }
   }
@@ -2640,7 +2640,7 @@ RED_DEF boolean redcom_file_get_time(const char *path, struct stat *statbuf) {
   int result;
   result = stat(path, statbuf);
   if (result == -1) {
-    fprintf(stderr, "ERROR: couldn't get time for %s\n", path);
+    fprintf(stderr, "Error: couldn't get time for %s\n", path);
     /* If the file cannot be found, this could mean the binary */
     /* executable doesn't exist when its last modified time is grabbed */
     /* for comparison with any of the source code files, so this */
