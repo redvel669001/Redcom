@@ -329,7 +329,7 @@ typedef RedcomArray RedcomArgsGeneric;
 
 #if defined(__linux__)
 
-/* RedcomArgs  - array of pid_t. */
+/* RedcomProcesses  - array of pid_t. */
 typedef RedcomArray RedcomProcessesGeneric;
 
 #endif /* __linux__ */
