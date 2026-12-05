@@ -523,7 +523,7 @@ RED_DEF void redcom_array_init_from_memory_unsized_function(RedcomArray *array, 
 
   Intended to be used through the macro `redcom_array_reserve`.
 */
-RED_DEF void redcom_array_reserve_function(RedcomArray *array, size_t element_size, size_t new_reserve, const char *file, int line) REDCOM_NONNULL_TWO(1, 4);
+RED_DEF void redcom_array_reserve_function(RedcomArray *array, size_t element_size, size_t new_reserve, const char *file, unsigned int line) REDCOM_NONNULL_TWO(1, 4);
 
 #define redcom_array_reserve(array, new_reserve)        \
   redcom_array_reserve_function((array), sizeof *(array)->first, (new_reserve), __FILE__, __LINE__)
@@ -535,7 +535,7 @@ RED_DEF void redcom_array_reserve_function(RedcomArray *array, size_t element_si
 
   Intended to be used through the macro `redcom_array_reserve`.
 */
-RED_DEF void redcom_array_reserve_exact_function(RedcomArray *array, size_t element_size, size_t new_reserve, const char *file, int line) REDCOM_NONNULL_TWO(1, 4);
+RED_DEF void redcom_array_reserve_exact_function(RedcomArray *array, size_t element_size, size_t new_reserve, const char *file, unsigned int line) REDCOM_NONNULL_TWO(1, 4);
 
 #define redcom_array_reserve_exact(array, new_reserve)                  \
   redcom_array_reserve_exact_function((array), sizeof *(array)->first, (new_reserve), __FILE__, __LINE__)
@@ -545,7 +545,7 @@ RED_DEF void redcom_array_reserve_exact_function(RedcomArray *array, size_t elem
 
   Intended to be used through the macro `redcom_array_insert`.
 */
-RED_DEF void redcom_array_insert_function(RedcomArray *array, size_t element_size, const RedcomElement *new_element, const char *file, int line) REDCOM_NONNULL_TWO(1, 4);
+RED_DEF void redcom_array_insert_function(RedcomArray *array, size_t element_size, const RedcomElement *new_element, const char *file, unsigned int line) REDCOM_NONNULL_TWO(1, 4);
 
 #define redcom_array_insert_by_pointer(array, new_element) \
   redcom_array_insert_function((array), sizeof *(array)->first, (new_element), __FILE__, __LINE__)
@@ -561,7 +561,7 @@ RED_DEF void redcom_array_insert_function(RedcomArray *array, size_t element_siz
 
   Intended to be used through the macro `redcom_array_insert_many`.
 */
-RED_DEF void redcom_array_insert_many_function(RedcomArray *array, size_t element_size, const RedcomElement *new_elements, size_t new_elements_count, const char *file, int line) REDCOM_NONNULL_THREE(1, 3, 5);
+RED_DEF void redcom_array_insert_many_function(RedcomArray *array, size_t element_size, const RedcomElement *new_elements, size_t new_elements_count, const char *file, unsigned int line) REDCOM_NONNULL_THREE(1, 3, 5);
 
 #define redcom_array_insert_many(array, new_elements, new_elements_count) \
   redcom_array_insert_many_function((array), sizeof *(array)->first, (new_elements), (new_elements_count), __FILE__, __LINE__)
@@ -570,13 +570,13 @@ RED_DEF void redcom_array_insert_many_function(RedcomArray *array, size_t elemen
   Inserts various new elements, passed as variadic arguments, into
   `array`.
 */
-RED_DEF void redcom_array_insert_many_variadic(RedcomArray *array, size_t element_size, const char *file, int line, ...) REDCOM_NONNULL_TWO(1, 3);
+RED_DEF void redcom_array_insert_many_variadic(RedcomArray *array, size_t element_size, const char *file, unsigned int line, ...) REDCOM_NONNULL_TWO(1, 3);
 
 /*
   Inserts various new elements, passed as va_list `new_elements`, into
   `array`.
 */
-RED_DEF void redcom_array_insert_many_va_list(RedcomArray *array, size_t element_size, const char *file, int line, va_list new_elements) REDCOM_NONNULL_TWO(1, 3);
+RED_DEF void redcom_array_insert_many_va_list(RedcomArray *array, size_t element_size, const char *file, unsigned int line, va_list new_elements) REDCOM_NONNULL_TWO(1, 3);
 
 /* TODO: Macros */
 
@@ -679,7 +679,7 @@ RED_DEF void redcom_array_string_display_function(const RedcomArray *array, size
   Inserts to `command` the variadic arguments passed in. Equivalent to
   calling `redco_array_insert_many_variadic`.
 */
-RED_DEF void redcom_command_insert_function(RedcomCommandGeneric *command, size_t element_size, const char *file, int line, ...) REDCOM_NONNULL_TWO(1, 3);
+RED_DEF void redcom_command_insert_function(RedcomCommandGeneric *command, size_t element_size, const char *file, unsigned int line, ...) REDCOM_NONNULL_TWO(1, 3);
 
 #if REDCOM_STDC >= 199901
 
@@ -708,7 +708,7 @@ RED_DEF void redcom_command_display_function(const RedcomCommandGeneric *command
 
   Intended to be used through the macro `redcom_command_run`.
 */
-RED_DEF boolean redcom_command_run_function(RedcomCommandGeneric *command, size_t element_size, boolean display, const char *file, int line) REDCOM_NONNULL_TWO(1, 4);
+RED_DEF boolean redcom_command_run_function(RedcomCommandGeneric *command, size_t element_size, boolean display, const char *file, unsigned int line) REDCOM_NONNULL_TWO(1, 4);
 
 #define redcom_command_run(command, display)                            \
   redcom_command_run_function((command), sizeof *(command)->first, (display), __FILE__, __LINE__)
@@ -720,7 +720,7 @@ RED_DEF boolean redcom_command_run_function(RedcomCommandGeneric *command, size_
 
   Returns `true` if the command ran successfully, `false` otherwise.
 */
-RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *command, size_t element_size, boolean display, const char *file, int line) REDCOM_NONNULL_TWO(1, 4);
+RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *command, size_t element_size, boolean display, const char *file, unsigned int line) REDCOM_NONNULL_TWO(1, 4);
 
 #define redcom_command_run_call_command(command, display)               \
   redcom_command_run_call_command_function((command), sizeof *(command)->first, (display), __FILE__, __LINE__)
@@ -728,7 +728,7 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
 /*
   TODO: documentation
 */
-RED_DEF boolean redcom_command_run_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, int line);
+RED_DEF boolean redcom_command_run_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, unsigned int line);
 
 #define redcom_command_run_async(command, processes, display)           \
   redcom_command_run_async_function((command), sizeof *(command)->first, (processes), sizeof *(processes)->first, (display), __FILE__, __LINE__)
@@ -736,7 +736,7 @@ RED_DEF boolean redcom_command_run_async_function(RedcomCommandGeneric *command,
 /*
   TODO: documentation
 */
-RED_DEF boolean redcom_command_run_call_command_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, int line);
+RED_DEF boolean redcom_command_run_call_command_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, unsigned int line);
 
 #define redcom_command_run_call_command_async(command, processes, display) \
   redcom_command_run_call_command_async_function((command), sizeof *(command)->first, (processes), sizeof *(processes)->first, (display), __FILE__, __LINE__)
@@ -744,7 +744,7 @@ RED_DEF boolean redcom_command_run_call_command_async_function(RedcomCommandGene
 /*
   TODO: documentation
 */
-RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char *file, int line);
+RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char *file, unsigned int line);
 
 #define redcom_process_wait(process)                            \
   redcom_process_wait_function((process), __FILE__, __LINE__)
@@ -752,7 +752,7 @@ RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char 
 /*
   TODO: documentation
 */
-RED_DEF boolean redcom_processes_flush_function(RedcomProcessesGeneric *processes, size_t element_size, const char *file, int line);
+RED_DEF boolean redcom_processes_flush_function(RedcomProcessesGeneric *processes, size_t element_size, const char *file, unsigned int line);
 
 #define redcom_processes_flush(processes)                               \
   redcom_processes_flush_function((processes), sizeof *(processes)->first, __FILE__, __LINE__)
@@ -953,7 +953,7 @@ RED_DEF RedcomElement *redcom_array_get_iterator_element_function(const RedcomAr
 
   Intended to be used through the macro `redcom_array_read_from_file`.
 */
-RED_DEF boolean redcom_array_read_from_file_function(RedcomArray *array, size_t element_size, const char *path, const char *file, int line) REDCOM_NONNULL_THREE(1, 3, 4);
+RED_DEF boolean redcom_array_read_from_file_function(RedcomArray *array, size_t element_size, const char *path, const char *file, unsigned int line) REDCOM_NONNULL_THREE(1, 3, 4);
 
 #define redcom_array_read_from_file(array, path)                        \
   redcom_array_read_from_file_function((array), sizeof *(array)->first, (path), __FILE__, __LINE__)
@@ -967,7 +967,7 @@ RED_DEF boolean redcom_array_read_from_file_function(RedcomArray *array, size_t 
 
   Intended to be used through the macro `redcom_array_write_to_file`.
 */
-RED_DEF boolean redcom_array_write_to_file_function(const RedcomArray *array, size_t element_size, const char *path, const char *file, int line) REDCOM_NONNULL_THREE(1, 3, 4);
+RED_DEF boolean redcom_array_write_to_file_function(const RedcomArray *array, size_t element_size, const char *path, const char *file, unsigned int line) REDCOM_NONNULL_THREE(1, 3, 4);
 
 #define redcom_array_write_to_file(array, path) \
   redcom_array_write_to_file_function((array), sizeof *(array)->first, (path), __FILE__, __LINE__)
@@ -984,7 +984,7 @@ RED_DEF boolean redcom_array_write_to_file_function(const RedcomArray *array, si
   (RedcomArray-like), `redcom_string_insert_cstring_sized` for a
   RedcomString-like type, and `redcom_string_insert_null_terminator`.
 */
-RED_DEF void redcom_array_insert_memory_sized_function(RedcomArray *destination, size_t element_size, const RedcomElement *source, size_t length, const char *file, int line) REDCOM_NONNULL_THREE(1, 3, 5);
+RED_DEF void redcom_array_insert_memory_sized_function(RedcomArray *destination, size_t element_size, const RedcomElement *source, size_t length, const char *file, unsigned int line) REDCOM_NONNULL_THREE(1, 3, 5);
 
 #define redcom_array_insert_sized_memory(destination, source, length)         \
   redcom_array_insert_memory_sized_function((destination), sizeof *(destination)->first, (source), (length), __FILE__, __LINE__)
@@ -1002,7 +1002,7 @@ RED_DEF void redcom_array_insert_memory_sized_function(RedcomArray *destination,
   for generic array views (RedcomArray-like) and
   `redcom_string_insert_string` for a RedcomString-like type.
 */
-RED_DEF void redcom_array_insert_array_function(RedcomArray *destination, size_t destination_element_size, const RedcomArray *source, size_t source_element_size, const char *file, int line) REDCOM_NONNULL_THREE(1, 3, 5);
+RED_DEF void redcom_array_insert_array_function(RedcomArray *destination, size_t destination_element_size, const RedcomArray *source, size_t source_element_size, const char *file, unsigned int line) REDCOM_NONNULL_THREE(1, 3, 5);
 
 #define redcom_array_insert_array(destination, source)                   \
   redcom_array_insert_array_function((destination), sizeof *(destination)->first, (source), sizeof *(source)->first, __FILE__, __LINE__)
@@ -1019,7 +1019,7 @@ RED_DEF void redcom_array_insert_array_function(RedcomArray *destination, size_t
   for generic array views (RedcomArray-like) and
   `redcom_string_insert_cstring_unsized`for a RedcomString-like type.
 */
-RED_DEF void redcom_array_insert_memory_unsized_function(RedcomArray *destination, size_t destination_element_size, const RedcomElement *source, size_t source_element_size, const char *file, int line) REDCOM_NONNULL_THREE(1, 3, 5);
+RED_DEF void redcom_array_insert_memory_unsized_function(RedcomArray *destination, size_t destination_element_size, const RedcomElement *source, size_t source_element_size, const char *file, unsigned int line) REDCOM_NONNULL_THREE(1, 3, 5);
 
 #define redcom_array_insert_memory(destination, source, source_element_size) \
   redcom_array_insert_memory_unsized_function((destination), sizeof *(destination)->first, (source), (source_element_size), __FILE__, __LINE__)
@@ -1038,7 +1038,7 @@ RED_DEF void redcom_array_insert_memory_unsized_function(RedcomArray *destinatio
   through the macro `redcom_array_insert_number` rather than the
   function itself, as it uses __FILE__ and __LINE__ for you.
 */
-RED_DEF void redcom_array_insert_number_function(RedcomArray *array, size_t element_size, u64 number, const char *file, int line) REDCOM_NONNULL_TWO(1, 4);
+RED_DEF void redcom_array_insert_number_function(RedcomArray *array, size_t element_size, u64 number, const char *file, unsigned int line) REDCOM_NONNULL_TWO(1, 4);
 
 #define redcom_array_insert_number(array, number)                       \
   redcom_array_insert_number_function((array), sizeof *(array)->first, (number), __FILE__, __LINE__)
@@ -1232,7 +1232,7 @@ RED_DEF boolean redcom_array_equals_array_function(const RedcomArray *array1, si
   Intended to be used through the macro
   `redcom_array_replace_memory_sized_with_memory_sized`.
 */
-RED_DEF void redcom_array_replace_memory_sized_with_memory_sized_function(RedcomArray *array, size_t element_size, const void *find, size_t find_length, const void *replace, size_t replace_length, const char *file, int line) REDCOM_NONNULL_FOUR(1, 3, 5, 7);
+RED_DEF void redcom_array_replace_memory_sized_with_memory_sized_function(RedcomArray *array, size_t element_size, const void *find, size_t find_length, const void *replace, size_t replace_length, const char *file, unsigned int line) REDCOM_NONNULL_FOUR(1, 3, 5, 7);
 
 #define redcom_array_replace_memory_sized_with_memory_sized(array, find, find_length, replace, replace_length) \
   redcom_array_replace_memory_sized_with_memory_sized_function((array), sizeof *(array)->first, (find), (find_length), (replace), (replace_length), __FILE__, __LINE__)
@@ -1248,7 +1248,7 @@ RED_DEF void redcom_array_replace_memory_sized_with_memory_sized_function(Redcom
   Intended to be used through the macro
   `redcom_array_replace_memory_sized_with_memory_unsized`.
 */
-RED_DEF void redcom_array_replace_memory_sized_with_memory_unsized_function(RedcomArray *array, size_t element_size, const void *find, size_t find_length, const void *replace, const char *file, int line) REDCOM_NONNULL_FOUR(1, 3, 5, 6);
+RED_DEF void redcom_array_replace_memory_sized_with_memory_unsized_function(RedcomArray *array, size_t element_size, const void *find, size_t find_length, const void *replace, const char *file, unsigned int line) REDCOM_NONNULL_FOUR(1, 3, 5, 6);
 
 #define redcom_array_replace_memory_sized_with_memory_unsized(array, find, find_length, replace) \
   redcom_array_replace_memory_sized_with_memory_sized_function((array), sizeof *(array)->first, (find), (find_length), (replace), __FILE__, __LINE__)
@@ -1264,7 +1264,7 @@ RED_DEF void redcom_array_replace_memory_sized_with_memory_unsized_function(Redc
   Intended to be used through the macro
   `redcom_array_replace_memory_unsized_with_memory_sized`.
 */
-RED_DEF void redcom_array_replace_memory_unsized_with_memory_sized_function(RedcomArray *array, size_t element_size, const void *find, const void *replace, size_t replace_length, const char *file, int line) REDCOM_NONNULL_FOUR(1, 3, 4, 6);
+RED_DEF void redcom_array_replace_memory_unsized_with_memory_sized_function(RedcomArray *array, size_t element_size, const void *find, const void *replace, size_t replace_length, const char *file, unsigned int line) REDCOM_NONNULL_FOUR(1, 3, 4, 6);
 
 #define redcom_array_replace_memory_unsized_with_memory_sized(array, find, replace, replace_length) \
   redcom_array_replace_memory_unsized_with_memory_sized_function((array), sizeof *(array)->first, (find), (replace), (replace_length), __FILE__, __LINE__)
@@ -1281,7 +1281,7 @@ RED_DEF void redcom_array_replace_memory_unsized_with_memory_sized_function(Redc
   Intended to be used through the macro
   `redcom_array_replace_memory_unsized_with_memory_unsized`.
 */
-RED_DEF void redcom_array_replace_memory_unsized_with_memory_unsized_function(RedcomArray *array, size_t element_size, const void *find, const void *replace, const char *file, int line) REDCOM_NONNULL_FOUR(1, 3, 4, 5);
+RED_DEF void redcom_array_replace_memory_unsized_with_memory_unsized_function(RedcomArray *array, size_t element_size, const void *find, const void *replace, const char *file, unsigned int line) REDCOM_NONNULL_FOUR(1, 3, 4, 5);
 
 #define redcom_array_replace_memory_unsized_with_memory_unsized(array, find, replace) \
   redcom_array_replace_memory_unsized_with_memory_unsized_function((array), sizeof *(array)->first, (find), (replace), __FILE__, __LINE__)
@@ -1295,7 +1295,7 @@ RED_DEF void redcom_array_replace_memory_unsized_with_memory_unsized_function(Re
   Intended to be used through the macro
   `redcom_array_replace_array_with_array`.
 */
-RED_DEF void redcom_array_replace_array_with_array_function(RedcomArray *array, size_t element_size, const RedcomArray *find, size_t find_element_size, const RedcomArray *replace, size_t replace_element_size, const char *file, int line) REDCOM_NONNULL_FOUR(1, 3, 5, 7);
+RED_DEF void redcom_array_replace_array_with_array_function(RedcomArray *array, size_t element_size, const RedcomArray *find, size_t find_element_size, const RedcomArray *replace, size_t replace_element_size, const char *file, unsigned int line) REDCOM_NONNULL_FOUR(1, 3, 5, 7);
 
 #define redcom_array_replace_array_with_array(array, find, replace) \
   redcom_array_replace_array_with_array_function((array), sizeof *(array)->first, (find), sizeof *(find)->first, (replace), sizeof *(replace)->first, __FILE__, __LINE__)
@@ -1349,12 +1349,12 @@ RED_DEF boolean redcom_file_get_time(const char *path, struct stat *statbuf) RED
 
   TODO: add support for more flag types.
 */
-RED_DEF void redcom_flag_alloc_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, int line) REDCOM_NONNULL_FIVE(1, 3, 4, 5, 8);
+RED_DEF void redcom_flag_alloc_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, unsigned int line) REDCOM_NONNULL_FIVE(1, 3, 4, 5, 8);
 
 #define redcom_flag_alloc_in_flags(flags, name_short, name_long, description, flag_type, default_value) \
   redcom_flag_alloc_in_flags_function((flags), sizeof *(flags)->first, (name_short), (name_long), (description), (flag_type), (default_value), __FILE__, __LINE__)
 
-RED_DEF void redcom_flag_alloc_mandatory_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, int line) REDCOM_NONNULL_FIVE(1, 3, 4, 5, 8);
+RED_DEF void redcom_flag_alloc_mandatory_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, unsigned int line) REDCOM_NONNULL_FIVE(1, 3, 4, 5, 8);
 
 #define redcom_flag_alloc_mandatory_in_flags(flags, name_short, name_long, description, flag_type, default_value) \
   redcom_flag_alloc_mandatory_in_flags_function((flags), sizeof *(flags)->first, (name_short), (name_long), (description), (flag_type), (default_value), __FILE__, __LINE__)
@@ -1378,7 +1378,7 @@ REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_FLAG_TYPE_COUNT == 3, "Supported flag type c
 
   Intended to be used through the macro `redcom_flags_get_flag_bool_at_index`.
 */
-RED_DEF boolean redcom_flags_get_flag_bool_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, int line) REDCOM_PURE REDCOM_NONNULL_TWO(1, 4);
+RED_DEF boolean redcom_flags_get_flag_bool_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, unsigned int line) REDCOM_PURE REDCOM_NONNULL_TWO(1, 4);
 
 /*
   Returns the flag value of `flag` at `index` in `flags`, as a
@@ -1387,7 +1387,7 @@ RED_DEF boolean redcom_flags_get_flag_bool_at_index_function(const RedcomFlagsGe
 
   Intended to be used through the macro `redcom_flags_get_flag_number_at_index`.
 */
-RED_DEF u64 redcom_flags_get_flag_number_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, int line) REDCOM_PURE REDCOM_NONNULL_TWO(1, 4);
+RED_DEF u64 redcom_flags_get_flag_number_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, unsigned int line) REDCOM_PURE REDCOM_NONNULL_TWO(1, 4);
 
 /*
   Returns the flag value of `flag` at `index` in `flags`, as a
@@ -1396,7 +1396,7 @@ RED_DEF u64 redcom_flags_get_flag_number_at_index_function(const RedcomFlagsGene
 
   Intended to be used through the macro `redcom_flags_get_flag_cstring_at_index`.
 */
-RED_DEF const char *redcom_flags_get_flag_cstring_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, int line) REDCOM_PURE REDCOM_NONNULL_TWO(1, 4);
+RED_DEF const char *redcom_flags_get_flag_cstring_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, unsigned int line) REDCOM_PURE REDCOM_NONNULL_TWO(1, 4);
 
 #define redcom_flags_get_flag_bool_at_index(flags, index)       \
   redcom_flags_get_flag_bool_at_index_function((flags), sizeof *(flags)->first, (index), __FILE__, __LINE__)
@@ -1419,7 +1419,7 @@ RED_DEF boolean redcom_parse_numeric_argument(const char *arg, u64 *result) REDC
 
   Intended to be used through the macro `redcom_flags_parse`.
 */
-RED_DEF boolean redcom_flags_parse_function(RedcomArgsGeneric *args, size_t element_size, RedcomElement *iterator, RedcomFlagsGeneric *flags, size_t flags_element_size, const char *file, int line) REDCOM_NONNULL_THREE(1, 4, 6);
+RED_DEF boolean redcom_flags_parse_function(RedcomArgsGeneric *args, size_t element_size, RedcomElement *iterator, RedcomFlagsGeneric *flags, size_t flags_element_size, const char *file, unsigned int line) REDCOM_NONNULL_THREE(1, 4, 6);
 
 #define redcom_flags_parse(args, flags)                                 \
   redcom_flags_parse_function(args, sizeof *(args)->first, &redcom_array_get_iterator_element(args), (flags), sizeof *(flags)->first, __FILE__, __LINE__)
@@ -1454,7 +1454,7 @@ RED_DEF size_t redcom_max_pad_from_max_length(size_t max_length) REDCOM_CONST;
 
   TODO: add support for more flag types.
 */
-RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_name, const RedcomFlagsGeneric *flags, size_t element_size, const char *file, int line) REDCOM_NONNULL_FOUR(1, 2, 3, 5);
+RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_name, const RedcomFlagsGeneric *flags, size_t element_size, const char *file, unsigned int line) REDCOM_NONNULL_FOUR(1, 2, 3, 5);
 
 #define redcom_print_usage(output_file, program_name, flags)            \
   redcom_print_usage_function((output_file), (program_name), (flags), sizeof *(flags)->first, __FILE__, __LINE__)
@@ -1469,7 +1469,7 @@ RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_
   Inserts a region with at least `reserve` bytes reserved into
   `arena`.
 */
-RED_DEF void redcom_arena_insert_region_function(RedcomArenaGeneric *arena, size_t element_size, size_t reserve, const char *file, int line) REDCOM_NONNULL_TWO(1, 4);
+RED_DEF void redcom_arena_insert_region_function(RedcomArenaGeneric *arena, size_t element_size, size_t reserve, const char *file, unsigned int line) REDCOM_NONNULL_TWO(1, 4);
 
 #define redcom_arena_insert_region(arena, reserve)                      \
   redcom_arena_insert_region_function((arena), sizeof *(arena)->first, (reserve), __FILE__, __LINE__)
@@ -1478,7 +1478,7 @@ RED_DEF void redcom_arena_insert_region_function(RedcomArenaGeneric *arena, size
   Reserves memory in `region` and returns a pointer to it. Asserts
   necessary conditions to avoid errors.
 */
-RED_DEF RedcomElement *redcom_region_alloc_function(RedcomRegionGeneric *region, size_t reserve, const char *file, int line) REDCOM_RETURNS_NONNULL REDCOM_NONNULL_TWO(1, 3);
+RED_DEF RedcomElement *redcom_region_alloc_function(RedcomRegionGeneric *region, size_t reserve, const char *file, unsigned int line) REDCOM_RETURNS_NONNULL REDCOM_NONNULL_TWO(1, 3);
 
 #define redcom_region_alloc(region, reserve)                            \
   redcom_region_alloc_function((region), (reserve), __FILE__, __LINE__)
@@ -1489,7 +1489,7 @@ RED_DEF RedcomElement *redcom_region_alloc_function(RedcomRegionGeneric *region,
 
   Intended to be used through the macro `redcom_arena_alloc`.
 */
-RED_DEF RedcomElement *redcom_arena_alloc_function(RedcomArenaGeneric *arena, size_t element_size, size_t reserve, const char *file, int line) REDCOM_RETURNS_NONNULL REDCOM_NONNULL_TWO(1, 4);
+RED_DEF RedcomElement *redcom_arena_alloc_function(RedcomArenaGeneric *arena, size_t element_size, size_t reserve, const char *file, unsigned int line) REDCOM_RETURNS_NONNULL REDCOM_NONNULL_TWO(1, 4);
 
 #define redcom_arena_alloc(arena, reserve)                              \
   redcom_arena_alloc_function((arena), sizeof *(arena)->first, (reserve), __FILE__, __LINE__)
@@ -1521,7 +1521,7 @@ RED_VAR size_t redcom_temporary_buffer_cursor;
   ############################################################
 */
 
-RED_DEF const char *redcom_temporary_format_function(const char *file, int line, const char *format, ...) REDCOM_FORMAT(3, 4) REDCOM_RETURNS_NONNULL;
+RED_DEF const char *redcom_temporary_format_function(const char *file, unsigned int line, const char *format, ...) REDCOM_FORMAT(3, 4) REDCOM_RETURNS_NONNULL;
 RED_DEF size_t redcom_temporary_buffer_cursor_get(void) REDCOM_PURE;
 RED_DEF void redcom_temporary_buffer_cursor_set(size_t cursor);
 
@@ -1564,7 +1564,7 @@ RED_DEF void redcom_abort_format_va_list(const char *format, va_list format_argu
 
   Intended to be used through the macro `redcom_assert`.
 */
-RED_DEF void redcom_assert_function(boolean condition, const char *file, int line, const char *message) REDCOM_NONNULL_TWO(2, 4);
+RED_DEF void redcom_assert_function(boolean condition, const char *file, unsigned int line, const char *message) REDCOM_NONNULL_TWO(2, 4);
 
 #define redcom_assert(condition, message)                               \
   redcom_assert_function((condition), __FILE__, __LINE__, (message))
@@ -1572,7 +1572,7 @@ RED_DEF void redcom_assert_function(boolean condition, const char *file, int lin
 /*
   TODO: documentation
 */
-RED_DEF void redcom_assert_format_function(boolean condition, const char *file, int line, const char *message, ...) REDCOM_NONNULL_TWO(2, 4) REDCOM_FORMAT(4, 5);
+RED_DEF void redcom_assert_format_function(boolean condition, const char *file, unsigned int line, const char *message, ...) REDCOM_NONNULL_TWO(2, 4) REDCOM_FORMAT(4, 5);
 
 #if REDCOM_STDC >= 199901
 
@@ -1584,7 +1584,7 @@ RED_DEF void redcom_assert_format_function(boolean condition, const char *file, 
 /*
   TODO: documentation
 */
-RED_DEF void redcom_assert_format_va_list_function(boolean condition, const char *file, int line, const char *message, va_list format_arguments) REDCOM_NONNULL_TWO(2, 4) REDCOM_FORMAT(4, 0);
+RED_DEF void redcom_assert_format_va_list_function(boolean condition, const char *file, unsigned int line, const char *message, va_list format_arguments) REDCOM_NONNULL_TWO(2, 4) REDCOM_FORMAT(4, 0);
 
 /*
   Asserts `condition`, and do nothing if it's `true`. Otherwise,
@@ -1598,7 +1598,7 @@ RED_DEF void redcom_assert_format_va_list_function(boolean condition, const char
 
   Intended to be used through the macro `redcom_assert_from`.
 */
-RED_DEF void redcom_assert_from_function(boolean condition, const char *file, int line, const char *origin_file, int origin_line, const char *message) REDCOM_NONNULL_THREE(2, 4, 6);
+RED_DEF void redcom_assert_from_function(boolean condition, const char *file, unsigned int line, const char *origin_file, unsigned int origin_line, const char *message) REDCOM_NONNULL_THREE(2, 4, 6);
 
 #define redcom_assert_from(condition, origin_file, origin_line, message) \
   redcom_assert_from_function((condition), __FILE__, __LINE__, (origin_file), (origin_line), (message))
@@ -1612,7 +1612,7 @@ RED_DEF void redcom_assert_from_function(boolean condition, const char *file, in
 /* TODO: support some macro for optionally replacing this with some
    builtin unreachable from various compilers for better
    optimizations. */
-RED_DEF void redcom_unreachable_function(const char *file, int line) REDCOM_NORETURN REDCOM_NONNULL_ONE(1);
+RED_DEF void redcom_unreachable_function(const char *file, unsigned int line) REDCOM_NORETURN REDCOM_NONNULL_ONE(1);
 
 #define redcom_unreachable()                            \
   redcom_unreachable_function(__FILE__, __LINE__)
@@ -1631,7 +1631,7 @@ RED_DEF void redcom_unreachable_function(const char *file, int line) REDCOM_NORE
 /* TODO: support some macro for optionally replacing this with some
    builtin unreachable from various compilers for better
    optimizations. */
-RED_DEF void redcom_unreachable_from_function(const char *file, int line, const char *origin_file, int origin_line) REDCOM_NORETURN REDCOM_NONNULL_TWO(1, 3);
+RED_DEF void redcom_unreachable_from_function(const char *file, unsigned int line, const char *origin_file, unsigned int origin_line) REDCOM_NORETURN REDCOM_NONNULL_TWO(1, 3);
 
 #define redcom_unreachable_from(origin_file, origin_line)                    \
   redcom_unreachable_from_function(__FILE__, __LINE__, (origin_file), (origin_line))
@@ -1645,7 +1645,7 @@ RED_DEF void redcom_unreachable_from_function(const char *file, int line, const 
 /* TODO: support some macro for optionally replacing this with some
    builtin unreachable from various compilers for better
    optimizations. */
-RED_DEF void redcom_unreachable_condition_function(boolean condition, const char *file, int line) REDCOM_NONNULL_ONE(2);
+RED_DEF void redcom_unreachable_condition_function(boolean condition, const char *file, unsigned int line) REDCOM_NONNULL_ONE(2);
 
 #define redcom_unreachable_condition(condition)                         \
   redcom_unreachable_condition_function((condition), __FILE__, __LINE__)
@@ -1665,7 +1665,7 @@ RED_DEF void redcom_unreachable_condition_function(boolean condition, const char
 /* TODO: support some macro for optionally replacing this with some
    builtin unreachable from various compilers for better
    optimizations. */
-RED_DEF void redcom_unreachable_condition_from_function(boolean condition, const char *file, int line, const char *origin_file, int origin_line) REDCOM_NONNULL_TWO(2, 4);
+RED_DEF void redcom_unreachable_condition_from_function(boolean condition, const char *file, unsigned int line, const char *origin_file, unsigned int origin_line) REDCOM_NONNULL_TWO(2, 4);
 
 #define redcom_unreachable_condition_from(condition, origin_file, origin_line) \
   redcom_unreachable_condition_from_function((condition), __FILE__, __LINE__, (origin_file), (origin_line))
@@ -1673,7 +1673,7 @@ RED_DEF void redcom_unreachable_condition_from_function(boolean condition, const
 /*
   TODO: documentation
 */
-RED_DEF void redcom_todo_function(const char *file, int line, const char *message) REDCOM_NORETURN REDCOM_NONNULL_TWO(1, 3);
+RED_DEF void redcom_todo_function(const char *file, unsigned int line, const char *message) REDCOM_NORETURN REDCOM_NONNULL_TWO(1, 3);
 
 #define redcom_todo(message)                            \
   redcom_todo_function(__FILE__, __LINE__, (message))
@@ -1681,7 +1681,7 @@ RED_DEF void redcom_todo_function(const char *file, int line, const char *messag
 /*
   TODO: documentation
 */
-RED_DEF void redcom_todo_format_function(const char *file, int line, const char *message, ...) REDCOM_NORETURN REDCOM_NONNULL_TWO(1, 3) REDCOM_FORMAT(3, 4);
+RED_DEF void redcom_todo_format_function(const char *file, unsigned int line, const char *message, ...) REDCOM_NORETURN REDCOM_NONNULL_TWO(1, 3) REDCOM_FORMAT(3, 4);
 
 #if REDCOM_STDC >= 199901
 
@@ -1900,7 +1900,7 @@ RED_DEF void redcom_array_init_from_memory_unsized_function(RedcomArray *array, 
   redcom_array_init_from_memory_sized_function(array, first, REDCOM_CSTRING_LENGTH(first) / element_size);
 }
 
-RED_DEF void redcom_array_reserve_function(RedcomArray *array, size_t element_size, size_t new_reserve, const char *file, int line) {
+RED_DEF void redcom_array_reserve_function(RedcomArray *array, size_t element_size, size_t new_reserve, const char *file, unsigned int line) {
   RedcomArrayDynamicHeader *header;
   RedcomElement *new_array;
   header = array;
@@ -1918,7 +1918,7 @@ RED_DEF void redcom_array_reserve_function(RedcomArray *array, size_t element_si
   }
 }
 
-RED_DEF void redcom_array_reserve_exact_function(RedcomArray *array, size_t element_size, size_t new_reserve, const char *file, int line) {
+RED_DEF void redcom_array_reserve_exact_function(RedcomArray *array, size_t element_size, size_t new_reserve, const char *file, unsigned int line) {
   RedcomArrayDynamicHeader *header;
   RedcomElement *new_array;
   header = array;
@@ -1928,7 +1928,7 @@ RED_DEF void redcom_array_reserve_exact_function(RedcomArray *array, size_t elem
   redcom_assert_from(header->first != nullptr, file, line, "Array reserve (exact) allocation failed.");
 }
 
-RED_DEF void redcom_array_insert_function(RedcomArray *array, size_t element_size, const RedcomElement *new_element, const char *file, int line) {
+RED_DEF void redcom_array_insert_function(RedcomArray *array, size_t element_size, const RedcomElement *new_element, const char *file, unsigned int line) {
   RedcomArrayDynamicHeader *header;
   RedcomElement *element;
   header = array;
@@ -1939,7 +1939,7 @@ RED_DEF void redcom_array_insert_function(RedcomArray *array, size_t element_siz
   header->count++;
 }
 
-RED_DEF void redcom_array_insert_many_function(RedcomArray *array, size_t element_size, const RedcomElement *new_elements, size_t new_elements_count, const char *file, int line) {
+RED_DEF void redcom_array_insert_many_function(RedcomArray *array, size_t element_size, const RedcomElement *new_elements, size_t new_elements_count, const char *file, unsigned int line) {
   RedcomArrayDynamicHeader *header;
   RedcomElement *element;
   header = array;
@@ -1949,14 +1949,14 @@ RED_DEF void redcom_array_insert_many_function(RedcomArray *array, size_t elemen
   header->count += new_elements_count;
 }
 
-RED_DEF void redcom_array_insert_many_variadic(RedcomArray *array, size_t element_size, const char *file, int line, ...) {
+RED_DEF void redcom_array_insert_many_variadic(RedcomArray *array, size_t element_size, const char *file, unsigned int line, ...) {
   va_list new_elements;
   va_start(new_elements, line);
   redcom_array_insert_many_va_list(array, element_size, file, line, new_elements);
   va_end(new_elements);
 }
 
-RED_DEF void redcom_array_insert_many_va_list(RedcomArray *array, size_t element_size, const char *file, int line, va_list new_elements) {
+RED_DEF void redcom_array_insert_many_va_list(RedcomArray *array, size_t element_size, const char *file, unsigned int line, va_list new_elements) {
   const RedcomElement *new_element;
   do {
     new_element = va_arg(new_elements, RedcomElement *);
@@ -2062,7 +2062,7 @@ RED_DEF void redcom_array_string_display_function(const RedcomArray *array, size
   ############################################################
 */
 
-RED_DEF void redcom_command_insert_function(RedcomCommandGeneric *command, size_t element_size, const char *file, int line, ...) {
+RED_DEF void redcom_command_insert_function(RedcomCommandGeneric *command, size_t element_size, const char *file, unsigned int line, ...) {
   va_list args;
   va_start(args, line);
   redcom_array_insert_many_va_list(command, element_size, file, line, args);
@@ -2076,7 +2076,7 @@ RED_DEF void redcom_command_display_function(const RedcomCommandGeneric *command
 
 #if defined(__linux__)
 
-RED_DEF boolean redcom_command_run_function(RedcomCommandGeneric *command, size_t element_size, boolean display, const char *file, int line) {
+RED_DEF boolean redcom_command_run_function(RedcomCommandGeneric *command, size_t element_size, boolean display, const char *file, unsigned int line) {
   RedcomArrayViewHeader *header;
   boolean success;
   header = command;
@@ -2087,7 +2087,7 @@ RED_DEF boolean redcom_command_run_function(RedcomCommandGeneric *command, size_
   return success;
 }
 
-RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *command, size_t element_size, boolean display, const char *file, int line) {
+RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *command, size_t element_size, boolean display, const char *file, unsigned int line) {
   pid_t cpid;
   int wstatus, exit_status;
   const char **args;
@@ -2097,14 +2097,14 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
   cpid = fork();
 
   if (cpid < 0) {
-    fprintf(stderr, "%s:%d: error: could not fork child process.\n", file, line);
+    fprintf(stderr, "%s:%u: error: could not fork child process.\n", file, line);
     return false;
   }
 
   if (cpid == 0) {
     args = redcom_array_get_array(command);
     if (execvp(*args, (char *const *) args) < 0) {
-      fprintf(stderr, "%s:%d: error: could not exec child process for `%s`.\n", file, line, *args);
+      fprintf(stderr, "%s:%u: error: could not exec child process for `%s`.\n", file, line, *args);
       return false;
     }
   }
@@ -2112,7 +2112,7 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
   while (true) {
     wstatus = 0;
     if (waitpid(cpid, &wstatus, 0) < 0) {
-      fprintf(stderr, "%s:%d: error: could not wait on command (pid %d).\n", file, line, cpid);
+      fprintf(stderr, "%s:%u: error: could not wait on command (pid %d).\n", file, line, cpid);
       return false;
     }
 
@@ -2120,7 +2120,7 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
       exit_status = WEXITSTATUS(wstatus);
 
       if (exit_status != 0) {
-        fprintf(stderr, "%s:%d: error: command exited with exit code %d.\n", file, line, exit_status);
+        fprintf(stderr, "%s:%u: error: command exited with exit code %d.\n", file, line, exit_status);
         return false;
       }
 
@@ -2128,7 +2128,7 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
     }
 
     if (WIFSIGNALED(wstatus)) {
-      fprintf(stderr, "%s:%d: error: command process was terminated by signal %d.\n", file, line, WTERMSIG(wstatus));
+      fprintf(stderr, "%s:%u: error: command process was terminated by signal %d.\n", file, line, WTERMSIG(wstatus));
       return false;
     }
   }
@@ -2136,7 +2136,7 @@ RED_DEF boolean redcom_command_run_call_command_function(RedcomCommandGeneric *c
   return true;
 }
 
-RED_DEF boolean redcom_command_run_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, int line) {
+RED_DEF boolean redcom_command_run_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, unsigned int line) {
   RedcomArrayViewHeader *header;
   boolean success;
   header = command;
@@ -2147,7 +2147,7 @@ RED_DEF boolean redcom_command_run_async_function(RedcomCommandGeneric *command,
   return success;
 }
 
-RED_DEF boolean redcom_command_run_call_command_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, int line) {
+RED_DEF boolean redcom_command_run_call_command_async_function(RedcomCommandGeneric *command, size_t element_size, RedcomProcessesGeneric *processes, size_t process_size, boolean display, const char *file, unsigned int line) {
   pid_t cpid;
   const char **args;
 
@@ -2156,14 +2156,14 @@ RED_DEF boolean redcom_command_run_call_command_async_function(RedcomCommandGene
   cpid = fork();
 
   if (cpid < 0) {
-    fprintf(stderr, "%s:%d: error: could not fork child process.\n", file, line);
+    fprintf(stderr, "%s:%u: error: could not fork child process.\n", file, line);
     return false;
   }
 
   if (cpid == 0) {
     args = redcom_array_get_array(command);
     if (execvp(*args, (char *const *) args) < 0) {
-      fprintf(stderr, "%s:%d: error: could not exec child process for `%s`.\n", file, line, *args);
+      fprintf(stderr, "%s:%u: error: could not exec child process for `%s`.\n", file, line, *args);
       return false;
     }
   }
@@ -2173,7 +2173,7 @@ RED_DEF boolean redcom_command_run_call_command_async_function(RedcomCommandGene
   return true;
 }
 
-RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char *file, int line) {
+RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char *file, unsigned int line) {
   pid_t cpid;
   int wstatus, exit_status;
 
@@ -2182,7 +2182,7 @@ RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char 
   while (true) {
     wstatus = 0;
     if (waitpid(cpid, &wstatus, 0) < 0) {
-      fprintf(stderr, "%s:%d: error: could not wait on command (pid %d).\n", file, line, cpid);
+      fprintf(stderr, "%s:%u: error: could not wait on command (pid %d).\n", file, line, cpid);
       return false;
     }
 
@@ -2190,7 +2190,7 @@ RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char 
       exit_status = WEXITSTATUS(wstatus);
 
       if (exit_status != 0) {
-        fprintf(stderr, "%s:%d: error: command exited with exit code %d.\n", file, line, exit_status);
+        fprintf(stderr, "%s:%u: error: command exited with exit code %d.\n", file, line, exit_status);
         return false;
       }
 
@@ -2198,7 +2198,7 @@ RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char 
     }
 
     if (WIFSIGNALED(wstatus)) {
-      fprintf(stderr, "%s:%d: error: command process was terminated by signal %d.\n", file, line, WTERMSIG(wstatus));
+      fprintf(stderr, "%s:%u: error: command process was terminated by signal %d.\n", file, line, WTERMSIG(wstatus));
       return false;
     }
   }
@@ -2206,7 +2206,7 @@ RED_DEF boolean redcom_process_wait_function(RedcomElement *process, const char 
   return true;
 }
 
-RED_DEF boolean redcom_processes_flush_function(RedcomProcessesGeneric *processes, size_t element_size, const char *file, int line) {
+RED_DEF boolean redcom_processes_flush_function(RedcomProcessesGeneric *processes, size_t element_size, const char *file, unsigned int line) {
   RedcomArrayViewHeader *header;
   size_t i;
   boolean success;
@@ -2341,26 +2341,26 @@ RED_DEF RedcomElement *redcom_array_get_iterator_element_function(const RedcomAr
   return *(RedcomElement **) iterator;
 }
 
-RED_DEF boolean redcom_array_read_from_file_function(RedcomArray *array, size_t element_size, const char *path, const char *file, int line) {
+RED_DEF boolean redcom_array_read_from_file_function(RedcomArray *array, size_t element_size, const char *path, const char *file, unsigned int line) {
   RedcomArrayDynamicHeader *header;
   FILE *input_file;
   RedcomFileSize file_size;
   header = array;
   input_file = fopen(path, "rb");
   if (input_file == nullptr) {
-    fprintf(stderr, "%s:%d: error: Could not open file `%s`.\n", file, line, path);
+    fprintf(stderr, "%s:%u: error: Could not open file `%s`.\n", file, line, path);
     return false;
   }
 
   if (redcom_fseek(input_file, 0, SEEK_END) != 0) {
-    fprintf(stderr, "%s:%d: error: Could not seek to the end of file `%s`.\n", file, line, path);
+    fprintf(stderr, "%s:%u: error: Could not seek to the end of file `%s`.\n", file, line, path);
     fclose(input_file);
     return false;
   }
 
   file_size = redcom_ftell(input_file);
   if (file_size == -1) {
-    fprintf(stderr, "%s:%d: error: Could not measure size of file `%s`.\n", file, line, path);
+    fprintf(stderr, "%s:%u: error: Could not measure size of file `%s`.\n", file, line, path);
     fclose(input_file);
     return false;
   }
@@ -2369,7 +2369,7 @@ RED_DEF boolean redcom_array_read_from_file_function(RedcomArray *array, size_t 
 
   redcom_fseek(input_file, 0, SEEK_SET);
   if (fread(header->first, element_size, header->reserved, input_file) == 0) {
-    fprintf(stderr, "%s:%d: error: Could not read file `%s`. Either was an error, or the file was empty.\n", file, line, path);
+    fprintf(stderr, "%s:%u: error: Could not read file `%s`. Either was an error, or the file was empty.\n", file, line, path);
     fclose(input_file);
     return false;
   }
@@ -2380,18 +2380,18 @@ RED_DEF boolean redcom_array_read_from_file_function(RedcomArray *array, size_t 
   return true;
 }
 
-RED_DEF boolean redcom_array_write_to_file_function(const RedcomArray *array, size_t element_size, const char *path, const char *file, int line) {
+RED_DEF boolean redcom_array_write_to_file_function(const RedcomArray *array, size_t element_size, const char *path, const char *file, unsigned int line) {
   const RedcomArrayViewHeader *header;
   FILE *output_file;
   header = array;
   output_file = fopen(path, "wb");
   if (output_file == nullptr) {
-    fprintf(stderr, "%s:%d: error: Could not open file `%s`.\n", file, line, path);
+    fprintf(stderr, "%s:%u: error: Could not open file `%s`.\n", file, line, path);
     return false;
   }
 
   if (header->count == 0 || header->first == nullptr) {
-    fprintf(stderr, "%s:%d: error: Invalid buffer.\n", file, line);
+    fprintf(stderr, "%s:%u: error: Invalid buffer.\n", file, line);
     fclose(output_file);
     return false;
   }
@@ -2399,7 +2399,7 @@ RED_DEF boolean redcom_array_write_to_file_function(const RedcomArray *array, si
   redcom_fseek(output_file, 0, SEEK_SET);
 
   if (fwrite(header->first, element_size, header->count, output_file) != header->count) {
-    fprintf(stderr, "%s:%d: error: Could not write to file `%s`.\n", file, line, path);
+    fprintf(stderr, "%s:%u: error: Could not write to file `%s`.\n", file, line, path);
     perror("fwrite");
     fclose(output_file);
     return false;
@@ -2409,19 +2409,19 @@ RED_DEF boolean redcom_array_write_to_file_function(const RedcomArray *array, si
   return true;
 }
 
-RED_DEF void redcom_array_insert_memory_sized_function(RedcomArray *destination, size_t element_size, const RedcomElement *source, size_t length, const char *file, int line) {
+RED_DEF void redcom_array_insert_memory_sized_function(RedcomArray *destination, size_t element_size, const RedcomElement *source, size_t length, const char *file, unsigned int line) {
   redcom_array_insert_many_function(destination, element_size, source, length / element_size, file, line);
 }
 
-RED_DEF void redcom_array_insert_array_function(RedcomArray *destination, size_t destination_element_size, const RedcomArray *source, size_t source_element_size, const char *file, int line) {
+RED_DEF void redcom_array_insert_array_function(RedcomArray *destination, size_t destination_element_size, const RedcomArray *source, size_t source_element_size, const char *file, unsigned int line) {
   redcom_array_insert_memory_sized_function(destination, destination_element_size, redcom_array_get_array(source), redcom_array_get_count_in_bytes_function(source, source_element_size), file, line);
 }
 
-RED_DEF void redcom_array_insert_memory_unsized_function(RedcomArray *destination, size_t destination_element_size, const RedcomElement *source, size_t source_element_size, const char *file, int line) {
+RED_DEF void redcom_array_insert_memory_unsized_function(RedcomArray *destination, size_t destination_element_size, const RedcomElement *source, size_t source_element_size, const char *file, unsigned int line) {
   redcom_array_insert_memory_sized_function(destination, destination_element_size, source, REDCOM_CSTRING_LENGTH(source) / source_element_size, file, line);
 }
 
-RED_DEF void redcom_array_insert_number_function(RedcomArray *array, size_t element_size, u64 number, const char *file, int line) {
+RED_DEF void redcom_array_insert_number_function(RedcomArray *array, size_t element_size, u64 number, const char *file, unsigned int line) {
 #define NUMBER_BUFFER_LENGTH 20
   void *buffer;
   static char buffer_default[NUMBER_BUFFER_LENGTH];
@@ -2529,7 +2529,7 @@ RED_DEF boolean redcom_array_equals_array_function(const RedcomArray *array1, si
   return REDCOM_MEMORY_SIZED_COMPARE(header1->first, header2->first, size) == 0;
 }
 
-RED_DEF void redcom_array_replace_memory_sized_with_memory_sized_function(RedcomArray *array, size_t element_size, const void *find, size_t find_length, const void *replace, size_t replace_length, const char *file, int line) {
+RED_DEF void redcom_array_replace_memory_sized_with_memory_sized_function(RedcomArray *array, size_t element_size, const void *find, size_t find_length, const void *replace, size_t replace_length, const char *file, unsigned int line) {
   RedcomRegion buffer, view;
   RedcomArrayViewHeader *header;
   size_t i;
@@ -2580,19 +2580,19 @@ RED_DEF void redcom_array_replace_memory_sized_with_memory_sized_function(Redcom
   free(buffer.first);
 }
 
-RED_DEF void redcom_array_replace_memory_sized_with_memory_unsized_function(RedcomArray *array, size_t element_size, const void *find, size_t find_length, const void *replace, const char *file, int line) {
+RED_DEF void redcom_array_replace_memory_sized_with_memory_unsized_function(RedcomArray *array, size_t element_size, const void *find, size_t find_length, const void *replace, const char *file, unsigned int line) {
   redcom_array_replace_memory_sized_with_memory_sized_function(array, element_size, find, find_length, replace, REDCOM_CSTRING_LENGTH(replace), file, line);
 }
 
-RED_DEF void redcom_array_replace_memory_unsized_with_memory_sized_function(RedcomArray *array, size_t element_size, const void *find, const void *replace, size_t replace_length, const char *file, int line) {
+RED_DEF void redcom_array_replace_memory_unsized_with_memory_sized_function(RedcomArray *array, size_t element_size, const void *find, const void *replace, size_t replace_length, const char *file, unsigned int line) {
   redcom_array_replace_memory_sized_with_memory_sized_function(array, element_size, find, REDCOM_CSTRING_LENGTH(find), replace, replace_length, file, line);
 }
 
-RED_DEF void redcom_array_replace_memory_unsized_with_memory_unsized_function(RedcomArray *array, size_t element_size, const void *find, const void *replace, const char *file, int line) {
+RED_DEF void redcom_array_replace_memory_unsized_with_memory_unsized_function(RedcomArray *array, size_t element_size, const void *find, const void *replace, const char *file, unsigned int line) {
   redcom_array_replace_memory_sized_with_memory_sized_function(array, element_size, find, REDCOM_CSTRING_LENGTH(find), replace, REDCOM_CSTRING_LENGTH(replace), file, line);
 }
 
-RED_DEF void redcom_array_replace_array_with_array_function(RedcomArray *array, size_t element_size, const RedcomArray *find, size_t find_element_size, const RedcomArray *replace, size_t replace_element_size, const char *file, int line) {
+RED_DEF void redcom_array_replace_array_with_array_function(RedcomArray *array, size_t element_size, const RedcomArray *find, size_t find_element_size, const RedcomArray *replace, size_t replace_element_size, const char *file, unsigned int line) {
   RedcomArrayViewHeader *array_header;
   const RedcomArrayViewHeader *find_header, *replace_header;
 
@@ -2662,7 +2662,7 @@ REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_FLAG_TYPE_COUNT == 3, "Supported flag type c
 REDCOM_BUILTIN_STATIC_ASSERT(sizeof(RedcomFlag) == 48, "Flag struct has changed. Update relevant functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_OFFSET_OF(RedcomFlag, padding) == 30, "Flag struct has changed. Update relevant functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_SIZE_OF_MEMBER(RedcomFlag, padding) == 2, "Flag struct has changed. Update relevant functions accordingly.");
-RED_DEF void redcom_flag_alloc_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, int line) {
+RED_DEF void redcom_flag_alloc_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, unsigned int line) {
   RedcomFlag flag;
   REDCOM_MEMORY_SET(&flag, 0, sizeof flag);
   flag.name_short = name_short;
@@ -2678,7 +2678,7 @@ REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_FLAG_TYPE_COUNT == 3, "Supported flag type c
 REDCOM_BUILTIN_STATIC_ASSERT(sizeof(RedcomFlag) == 48, "Flag struct has changed. Update relevant functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_OFFSET_OF(RedcomFlag, padding) == 30, "Flag struct has changed. Update relevant functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_SIZE_OF_MEMBER(RedcomFlag, padding) == 2, "Flag struct has changed. Update relevant functions accordingly.");
-RED_DEF void redcom_flag_alloc_mandatory_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, int line) {
+RED_DEF void redcom_flag_alloc_mandatory_in_flags_function(RedcomFlagsGeneric *flags, size_t element_size, const char *name_short, const char *name_long, const char *description, RedcomFlagType flag_type, RedcomFlagValue default_value, const char *file, unsigned int line) {
   RedcomFlag flag;
   REDCOM_MEMORY_SET(&flag, 0, sizeof flag);
   flag.name_short = name_short;
@@ -2696,7 +2696,7 @@ RED_DEF RedcomFlag *redcom_flags_get_flag_at_index_function(const RedcomFlagsGen
   return result;
 }
 
-RED_DEF boolean redcom_flags_get_flag_bool_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, int line) {
+RED_DEF boolean redcom_flags_get_flag_bool_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, unsigned int line) {
   const RedcomFlag *header;
   boolean result;
   header = redcom_flags_get_flag_at_index_function(flags, element_size, index);
@@ -2705,7 +2705,7 @@ RED_DEF boolean redcom_flags_get_flag_bool_at_index_function(const RedcomFlagsGe
   return result;
 }
 
-RED_DEF u64 redcom_flags_get_flag_number_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, int line) {
+RED_DEF u64 redcom_flags_get_flag_number_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, unsigned int line) {
   const RedcomFlag *header;
   u64 result;
   header = redcom_flags_get_flag_at_index_function(flags, element_size, index);
@@ -2714,7 +2714,7 @@ RED_DEF u64 redcom_flags_get_flag_number_at_index_function(const RedcomFlagsGene
   return result;
 }
 
-RED_DEF const char *redcom_flags_get_flag_cstring_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, int line) {
+RED_DEF const char *redcom_flags_get_flag_cstring_at_index_function(const RedcomFlagsGeneric *flags, size_t element_size, size_t index, const char *file, unsigned int line) {
   RedcomFlag *header;
   const char *result;
   header = redcom_flags_get_flag_at_index_function(flags, element_size, index);
@@ -2742,7 +2742,7 @@ REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_FLAG_TYPE_COUNT == 3, "Supported flag type c
 REDCOM_BUILTIN_STATIC_ASSERT(sizeof(RedcomFlag) == 48, "Flag struct has changed. Update relevant functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_OFFSET_OF(RedcomFlag, padding) == 30, "Flag struct has changed. Update relevant functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_SIZE_OF_MEMBER(RedcomFlag, padding) == 2, "Flag struct has changed. Update relevant functions accordingly.");
-RED_DEF boolean redcom_flags_parse_function(RedcomArgsGeneric *args, size_t element_size, RedcomElement *iterator, RedcomFlagsGeneric *flags, size_t flags_element_size, const char *file, int line) {
+RED_DEF boolean redcom_flags_parse_function(RedcomArgsGeneric *args, size_t element_size, RedcomElement *iterator, RedcomFlagsGeneric *flags, size_t flags_element_size, const char *file, unsigned int line) {
   size_t i;
   u64 value;
   RedcomFlag *flag;
@@ -2818,7 +2818,7 @@ REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_FLAG_TYPE_COUNT == 3, "Supported flag type c
 REDCOM_BUILTIN_STATIC_ASSERT(sizeof(RedcomFlag) == 48, "Flag struct has changed. Update relevant functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_OFFSET_OF(RedcomFlag, padding) == 30, "Flag struct has changed. Update relevant functions accordingly.");
 REDCOM_BUILTIN_STATIC_ASSERT(REDCOM_SIZE_OF_MEMBER(RedcomFlag, padding) == 2, "Flag struct has changed. Update relevant functions accordingly.");
-RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_name, const RedcomFlagsGeneric *flags, size_t element_size, const char *file, int line) {
+RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_name, const RedcomFlagsGeneric *flags, size_t element_size, const char *file, unsigned int line) {
   const RedcomFlag *flag;
   size_t i, length;
   size_t name_short_max_length, name_long_max_length;
@@ -2915,7 +2915,7 @@ RED_DEF void redcom_print_usage_function(FILE *output_file, const char *program_
   ############################################################
 */
 
-RED_DEF void redcom_arena_insert_region_function(RedcomArenaGeneric *arena, size_t element_size, size_t reserve, const char *file, int line) {
+RED_DEF void redcom_arena_insert_region_function(RedcomArenaGeneric *arena, size_t element_size, size_t reserve, const char *file, unsigned int line) {
   RedcomRegion region;
   REDCOM_MEMORY_SET(&region, 0, sizeof region);
   if (REDCOM_ARENA_DEFAULT_RESERVE > reserve) reserve = REDCOM_ARENA_DEFAULT_RESERVE;
@@ -2924,7 +2924,7 @@ RED_DEF void redcom_arena_insert_region_function(RedcomArenaGeneric *arena, size
   redcom_array_insert_function(arena, element_size, &region, file, line);
 }
 
-RED_DEF RedcomElement *redcom_region_alloc_function(RedcomRegionGeneric *region, size_t reserve, const char *file, int line) {
+RED_DEF RedcomElement *redcom_region_alloc_function(RedcomRegionGeneric *region, size_t reserve, const char *file, unsigned int line) {
   RedcomRegion *header;
   RedcomElement *result;
   header = region;
@@ -2935,7 +2935,7 @@ RED_DEF RedcomElement *redcom_region_alloc_function(RedcomRegionGeneric *region,
   return result;
 }
 
-RED_DEF RedcomElement *redcom_arena_alloc_function(RedcomArenaGeneric *arena, size_t element_size, size_t reserve, const char *file, int line) {
+RED_DEF RedcomElement *redcom_arena_alloc_function(RedcomArenaGeneric *arena, size_t element_size, size_t reserve, const char *file, unsigned int line) {
   RedcomRegion *region;
   size_t i;
   for (i = 0; i < redcom_array_get_count(arena); i++) {
@@ -2963,7 +2963,7 @@ RED_DEF void redcom_arena_free_function(RedcomArenaGeneric *arena, size_t elemen
   ############################################################
 */
 
-RED_DEF const char *redcom_temporary_format_function(const char *file, int line, const char *format, ...) {
+RED_DEF const char *redcom_temporary_format_function(const char *file, unsigned int line, const char *format, ...) {
   char *result;
   size_t length;
   va_list args;
@@ -3038,59 +3038,59 @@ RED_DEF void redcom_abort_format_va_list(const char *format, va_list format_argu
   REDCOM_BUILTIN_UNREACHABLE();
 }
 
-RED_DEF void redcom_assert_function(boolean condition, const char *file, int line, const char *message) {
+RED_DEF void redcom_assert_function(boolean condition, const char *file, unsigned int line, const char *message) {
   if (condition) return;
-  fprintf(stderr, "%s:%d: %s\n", file, line, message);
+  fprintf(stderr, "%s:%u: %s\n", file, line, message);
   abort();
 }
 
-RED_DEF void redcom_assert_format_function(boolean condition, const char *file, int line, const char *message, ...) {
+RED_DEF void redcom_assert_format_function(boolean condition, const char *file, unsigned int line, const char *message, ...) {
   va_list args;
   va_start(args, message);
   redcom_assert_format_va_list_function(condition, file, line, message, args);
   va_end(args);
 }
 
-RED_DEF void redcom_assert_format_va_list_function(boolean condition, const char *file, int line, const char *message, va_list format_arguments) {
+RED_DEF void redcom_assert_format_va_list_function(boolean condition, const char *file, unsigned int line, const char *message, va_list format_arguments) {
   if (condition) return;
-  fprintf(stderr, "%s:%d: ", file, line);
+  fprintf(stderr, "%s:%u: ", file, line);
   redcom_abort_format_va_list(message, format_arguments);
   REDCOM_BUILTIN_UNREACHABLE();
 }
 
-RED_DEF void redcom_assert_from_function(boolean condition, const char *file, int line, const char *origin_file, int origin_line, const char *message) {
+RED_DEF void redcom_assert_from_function(boolean condition, const char *file, unsigned int line, const char *origin_file, unsigned int origin_line, const char *message) {
   if (condition) return;
-  fprintf(stderr, "%s:%d: %s\n", file, line, message);
-  fprintf(stderr, "%s:%d: Called from here.\n", origin_file, origin_line);
+  fprintf(stderr, "%s:%u: %s\n", file, line, message);
+  fprintf(stderr, "%s:%u: Called from here.\n", origin_file, origin_line);
   abort();
 }
 
-RED_DEF void redcom_unreachable_function(const char *file, int line) {
+RED_DEF void redcom_unreachable_function(const char *file, unsigned int line) {
   redcom_assert_function(false, file, line, "Unreachable.");
   REDCOM_BUILTIN_UNREACHABLE();
 }
 
-RED_DEF void redcom_unreachable_from_function(const char *file, int line, const char *origin_file, int origin_line) {
+RED_DEF void redcom_unreachable_from_function(const char *file, unsigned int line, const char *origin_file, unsigned int origin_line) {
   redcom_assert_from_function(false, file, line, origin_file, origin_line, "Unreachable.");
   REDCOM_BUILTIN_UNREACHABLE();
 }
 
-RED_DEF void redcom_unreachable_condition_function(boolean condition, const char *file, int line) {
+RED_DEF void redcom_unreachable_condition_function(boolean condition, const char *file, unsigned int line) {
   if (!condition) return;
   redcom_unreachable_function(file, line);
 }
 
-RED_DEF void redcom_unreachable_condition_from_function(boolean condition, const char *file, int line, const char *origin_file, int origin_line) {
+RED_DEF void redcom_unreachable_condition_from_function(boolean condition, const char *file, unsigned int line, const char *origin_file, unsigned int origin_line) {
   if (!condition) return;
   redcom_unreachable_from_function(file, line, origin_file, origin_line);
 }
 
-RED_DEF void redcom_todo_function(const char *file, int line, const char *message) {
+RED_DEF void redcom_todo_function(const char *file, unsigned int line, const char *message) {
   redcom_assert_format_function(false, file, line, "TODO: %s", message);
   REDCOM_BUILTIN_UNREACHABLE();
 }
 
-RED_DEF void redcom_todo_format_function(const char *file, int line, const char *message, ...) {
+RED_DEF void redcom_todo_format_function(const char *file, unsigned int line, const char *message, ...) {
   va_list args;
   va_start(args, message);
   redcom_assert_format_va_list_function(false, file, line, message, args);
