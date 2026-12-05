@@ -302,10 +302,10 @@ typedef bool boolean;
   ############################################################
 */
 
-/* RedcomArray   - array of (RedcomElement) */
 /* RedcomElement - void */
-typedef void RedcomArray;
+/* RedcomArray   - array of (RedcomElement) */
 typedef void RedcomElement;
+typedef void RedcomArray;
 
 /* RedcomCommand - array of (const char *) */
 typedef RedcomArray RedcomCommandGeneric;
